@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Нейтральная тёплая светлая база, высокий контраст текста -->
+    <color name="bg">#F6F5F2</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="line">#E2E0DA</color>
+    <color name="text">#111111</color>
+    <color name="text_secondary">#55534E</color>
+    <color name="disabled">#B9B6AE</color>
+
+    <!-- Вызов помощи / завершение звонка -->
+    <color name="alert">#B3261E</color>
+    <color name="alert_pressed">#8C1D17</color>
+    <color name="alert_soft">#F6DEDB</color>
+
+    <!-- Волонтёр на линии / принять -->
+    <color name="ok">#1E6B3A</color>
+
+    <!-- Ожидание -->
+    <color name="wait">#8A5300</color>
+    <color name="wait_soft">#FBEFD9</color>
+
+    <color name="neutral_soft">#ECEBE7</color>
+    <color name="ink">#1D1D1B</color>
+</resources>

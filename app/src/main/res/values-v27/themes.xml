@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Светлая панель навигации доступна с API 27 -->
+    <style name="Theme.Ryadom" parent="Base.Theme.Ryadom">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>
