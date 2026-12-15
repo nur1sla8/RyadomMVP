@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/bg"
     android:keepScreenOn="true"
     android:orientation="vertical">
 
@@ -10,32 +11,39 @@
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="64dp"
+        android:background="@color/surface"
         app:navigationContentDescription="@string/back"
         app:navigationIcon="@drawable/ic_back"
         app:title="@string/volunteer_title"
         app:titleTextAppearance="@style/Text.Heading" />
 
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/line" />
+
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:fillViewport="true">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
-            android:paddingBottom="32dp">
+            android:paddingStart="20dp"
+            android:paddingTop="18dp"
+            android:paddingEnd="20dp"
+            android:paddingBottom="28dp">
 
             <LinearLayout
                 android:id="@+id/statusPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_panel"
+                android:background="@drawable/bg_role_volunteer"
                 android:orientation="vertical"
-                android:padding="24dp">
+                android:padding="22dp">
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -45,10 +53,11 @@
 
                     <View
                         android:id="@+id/statusDot"
-                        android:layout_width="16dp"
-                        android:layout_height="16dp"
-                        android:layout_marginEnd="12dp"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_marginEnd="10dp"
                         android:background="@drawable/dot"
+                        android:backgroundTint="@color/alert_soft"
                         android:importantForAccessibility="no" />
 
                     <TextView
@@ -57,7 +66,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:accessibilityLiveRegion="polite"
-                        android:text="@string/vol_offline" />
+                        android:text="@string/vol_offline"
+                        android:textColor="@color/surface"
+                        android:textSize="28sp" />
                 </LinearLayout>
 
                 <TextView
@@ -66,8 +77,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:textColor="@color/text_secondary"
-                    android:text="@string/vol_offline_desc" />
+                    android:text="@string/vol_offline_desc"
+                    android:textColor="@color/neutral_soft" />
             </LinearLayout>
 
             <LinearLayout
@@ -75,14 +86,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="14dp"
-                android:background="@drawable/bg_option"
+                android:background="@drawable/bg_panel"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:minHeight="80dp"
+                android:minHeight="76dp"
                 android:orientation="horizontal"
-                android:paddingStart="24dp"
-                android:paddingEnd="20dp">
+                android:paddingStart="20dp"
+                android:paddingEnd="18dp">
 
                 <TextView
                     style="@style/Text.Heading"
@@ -99,48 +110,66 @@
                     android:contentDescription="@string/vol_switch" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/infoIp"
-                style="@style/Text.Body"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp" />
+                android:layout_marginTop="18dp"
+                android:background="@drawable/bg_panel"
+                android:divider="@drawable/divider_line"
+                android:orientation="vertical"
+                android:showDividers="middle">
 
-            <TextView
-                android:id="@+id/infoName"
-                style="@style/Text.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" />
+                <TextView
+                    android:id="@+id/infoIp"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp" />
 
-            <TextView
-                android:id="@+id/infoLocation"
-                style="@style/Text.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" />
+                <TextView
+                    android:id="@+id/infoName"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp" />
+
+                <TextView
+                    android:id="@+id/infoLocation"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp" />
+            </LinearLayout>
 
             <TextView
                 style="@style/Text.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="22dp"
                 android:text="@string/vol_last_event" />
 
-            <TextView
-                android:id="@+id/lastEvent"
-                style="@style/Text.Body"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:accessibilityLiveRegion="polite"
-                android:text="@string/vol_no_events" />
+                android:background="@drawable/bg_vol_status_offline"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/lastEvent"
+                    style="@style/Text.Body"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:text="@string/vol_no_events" />
+            </LinearLayout>
 
             <TextView
                 style="@style/Text.Secondary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
+                android:layout_marginTop="20dp"
                 android:text="@string/vol_mvp_note"
                 android:textSize="14sp" />
         </LinearLayout>

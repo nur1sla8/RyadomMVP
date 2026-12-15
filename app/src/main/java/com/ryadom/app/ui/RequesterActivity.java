@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.CountDownTimer;
+import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
@@ -21,10 +22,15 @@ import com.ryadom.app.databinding.ActivityRequesterBinding;
 import com.ryadom.app.location.LocationProvider;
 import com.ryadom.app.model.GeoPoint;
 import com.ryadom.app.model.Volunteer;
+import com.ryadom.app.net.ApiClient;
 import com.ryadom.app.util.Geo;
 import com.ryadom.app.util.Prefs;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /** Экран человека, которому нужна помощь: выбор типа помощи, кнопка вызова, ход каскада. */
@@ -34,6 +40,8 @@ public class RequesterActivity extends AppCompatActivity implements Dispatcher.L
     private Prefs prefs;
     private Dispatcher dispatcher;
     private CountDownTimer ringTimer;
+    private GeoPoint currentPoint;
+    private String aiSummaryLine = "";
 
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), this::onPermissions);
@@ -75,9 +83,12 @@ public class RequesterActivity extends AppCompatActivity implements Dispatcher.L
         warmUpLocation();
     }
 
-    /** Заранее «будим» геолокацию, чтобы при вызове координаты были быстрее. */
+    /** Заранее получаем геолокацию человека, чтобы координаты и дистанция были готовы сразу. */
     private void warmUpLocation() {
-        LocationProvider.getCurrent(this, this::showLocation);
+        LocationProvider.getCurrent(this, point -> {
+            currentPoint = point;
+            showLocation(point);
+        });
     }
 
     private boolean hasMic() {
@@ -99,6 +110,7 @@ public class RequesterActivity extends AppCompatActivity implements Dispatcher.L
             return;
         }
 
+        aiSummaryLine = "";
         b.attemptsList.removeAllViews();
         b.attemptsLabel.setVisibility(View.GONE);
         b.holdHint.setText(R.string.hold_hint);
@@ -108,7 +120,9 @@ public class RequesterActivity extends AppCompatActivity implements Dispatcher.L
         final String help = selectedHelp();
         LocationProvider.getCurrent(this, point -> {
             if (isFinishing() || isDestroyed()) return;
+            currentPoint = point;
             showLocation(point);
+            fetchAiAssistance(help, point);
             dispatcher = new Dispatcher(this);
             dispatcher.start(point,
                     prefs.displayName("Пользователь"),
@@ -136,6 +150,140 @@ public class RequesterActivity extends AppCompatActivity implements Dispatcher.L
         return getString(R.string.help_escort);
     }
 
+    private void fetchAiAssistance(String helpLabel, GeoPoint point) {
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("requester_name", prefs.displayName("Пользователь"));
+            payload.put("help_type", mapHelpTypeCode());
+            payload.put("district", formatDistrict(point));
+            payload.put("scheduled_for", "Сейчас");
+            payload.put("notes", helpLabel);
+
+            ApiClient.postJson("/calls", payload.toString(), new ApiClient.Callback() {
+                @Override
+                public void onSuccess(int code, String body) {
+                    if (isFinishing() || isDestroyed() || code < 200 || code >= 300) return;
+                    try {
+                        JSONObject resp = new JSONObject(body);
+                        int chance = resp.optInt("help_chance_percent", 0);
+                        String rawAdvice = resp.optString("advice", "");
+
+                        StringBuilder sb = new StringBuilder();
+                        sb.append("ИИ-ассистент: шанс найти помощь рядом — ").append(chance).append("%");
+
+                        JSONArray ranked = resp.optJSONArray("ranked_volunteers");
+                        if (ranked != null && ranked.length() > 0) {
+                            JSONObject bestItem = pickBestCandidate(ranked, point);
+                            if (bestItem != null) {
+                                JSONObject vol = bestItem.optJSONObject("volunteer");
+                                String volName = vol != null ? vol.optString("name", "Волонтёр") : "Волонтёр";
+                                String distanceText = extractDistanceText(vol, point);
+                                sb.append("\nБлижайший подходящий волонтёр: ").append(volName);
+                                if (!distanceText.isEmpty()) {
+                                    sb.append(" (").append(distanceText).append(" от вас)");
+                                }
+                            }
+                        }
+
+                        String friendlyAdvice = makeFriendlyAdvice(chance, rawAdvice);
+                        if (!friendlyAdvice.isEmpty()) {
+                            sb.append("\n").append(friendlyAdvice);
+                        }
+
+                        aiSummaryLine = sb.toString();
+                        refreshAiDetail();
+                    } catch (Exception e) {
+                        Log.w("RyadomAI", "Parse error: " + e.getMessage());
+                    }
+                }
+
+                @Override
+                public void onError(String error) {
+                    Log.w("RyadomAI", "Backend unavailable: " + error);
+                }
+            });
+        } catch (Exception e) {
+            Log.w("RyadomAI", "Request build error: " + e.getMessage());
+        }
+    }
+
+    private JSONObject pickBestCandidate(JSONArray ranked, GeoPoint userPoint) {
+        JSONObject bestOnline = null;
+        JSONObject firstAny = ranked.optJSONObject(0);
+        for (int i = 0; i < ranked.length(); i++) {
+            JSONObject item = ranked.optJSONObject(i);
+            if (item == null) continue;
+            JSONObject vol = item.optJSONObject("volunteer");
+            if (vol != null && vol.optBoolean("is_online", false)) {
+                if (bestOnline == null) {
+                    bestOnline = item;
+                } else if (userPoint != null && !userPoint.isFallback()) {
+                    double dNew = distanceFromVolunteer(vol, userPoint);
+                    double dOld = distanceFromVolunteer(bestOnline.optJSONObject("volunteer"), userPoint);
+                    if (dNew >= 0 && (dOld < 0 || dNew < dOld)) {
+                        bestOnline = item;
+                    }
+                }
+            }
+        }
+        return bestOnline != null ? bestOnline : firstAny;
+    }
+
+    private double distanceFromVolunteer(JSONObject vol, GeoPoint userPoint) {
+        if (vol == null || userPoint == null || userPoint.isFallback()) return -1;
+        double[] coords = parseCoords(vol.optString("route_note", ""));
+        if (coords == null) {
+            coords = parseCoords(vol.optString("district", ""));
+        }
+        if (coords == null) return -1;
+        return Geo.distanceM(userPoint.lat, userPoint.lon, coords[0], coords[1]);
+    }
+
+    private String extractDistanceText(JSONObject vol, GeoPoint userPoint) {
+        double distM = distanceFromVolunteer(vol, userPoint);
+        if (distM < 0) return "";
+        return Geo.formatDistance(distM);
+    }
+
+    private double[] parseCoords(String raw) {
+        if (raw == null || raw.trim().isEmpty()) return null;
+        String cleaned = raw.trim().replace("lat=", "").replace("lon=", "").replace(";", ",");
+        String[] parts = cleaned.split(",");
+        if (parts.length < 2) return null;
+        try {
+            double lat = Double.parseDouble(parts[0].trim());
+            double lon = Double.parseDouble(parts[1].trim());
+            if (Math.abs(lat) <= 90.0 && Math.abs(lon) <= 180.0 && !(lat == 0.0 && lon == 0.0)) {
+                return new double[]{lat, lon};
+            }
+        } catch (NumberFormatException ignored) {
+        }
+        return null;
+    }
+
+    private String makeFriendlyAdvice(int chance, String rawAdvice) {
+        if (chance >= 65) {
+            return "ИИ-ассистент подсказывает: шансы хорошие, можно смело отправлять вызов.";
+        }
+        if (rawAdvice != null && !rawAdvice.trim().isEmpty()) {
+            return "ИИ-ассистент подсказывает: " + rawAdvice.trim();
+        }
+        return "ИИ-ассистент подсказывает: сейчас откликов мало — попробуйте немного расширить район или время.";
+    }
+
+    private String mapHelpTypeCode() {
+        int id = b.chipsHelp.getCheckedChipId();
+        if (id == R.id.chipHousehold) return "groceries";
+        if (id == R.id.chipRead) return "accompaniment";
+        if (id == R.id.chipOther) return "pickup";
+        return "pharmacy";
+    }
+
+    private String formatDistrict(GeoPoint point) {
+        if (point == null || point.isFallback()) return "Центр";
+        return String.format(Locale.US, "%.3f,%.3f", point.lat, point.lon);
+    }
+
     // ---------- Dispatcher.Listener (главный поток) ----------
 
     @Override
@@ -150,6 +298,7 @@ public class RequesterActivity extends AppCompatActivity implements Dispatcher.L
         if (!candidates.isEmpty()) {
             b.statusDetail.setText(getString(R.string.st_found, candidates.size()));
             b.statusDetail.setVisibility(View.VISIBLE);
+            refreshAiDetail();
         }
     }
 
@@ -231,6 +380,18 @@ public class RequesterActivity extends AppCompatActivity implements Dispatcher.L
         b.statusDetail.setText(detail);
         b.statusDetail.setVisibility(detail == null ? View.GONE : View.VISIBLE);
         b.statusCountdown.setVisibility(View.GONE);
+        refreshAiDetail();
+    }
+
+    private void refreshAiDetail() {
+        if (aiSummaryLine == null || aiSummaryLine.isEmpty()) return;
+        if (b.statusPanel.getVisibility() != View.VISIBLE) return;
+        String current = b.statusDetail.getText() != null ? b.statusDetail.getText().toString() : "";
+        if (!current.contains(aiSummaryLine)) {
+            String combined = current.isEmpty() ? aiSummaryLine : (current + "\n" + aiSummaryLine);
+            b.statusDetail.setText(combined);
+            b.statusDetail.setVisibility(View.VISIBLE);
+        }
     }
 
     private void showMicProblem() {

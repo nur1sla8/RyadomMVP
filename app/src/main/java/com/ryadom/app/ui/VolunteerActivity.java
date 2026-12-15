@@ -2,8 +2,10 @@ package com.ryadom.app.ui;
 
 import android.Manifest;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.Log;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -15,20 +17,32 @@ import com.ryadom.app.R;
 import com.ryadom.app.databinding.ActivityVolunteerBinding;
 import com.ryadom.app.location.LocationProvider;
 import com.ryadom.app.model.GeoPoint;
+import com.ryadom.app.net.ApiClient;
 import com.ryadom.app.net.Discovery;
 import com.ryadom.app.net.VolunteerServer;
 import com.ryadom.app.util.Prefs;
 
+import org.json.JSONObject;
+
+import java.util.Locale;
 import java.util.Map;
 
 /** Экран волонтёра: «На линии / Не в сети», адрес в сети, последние события. */
 public class VolunteerActivity extends AppCompatActivity implements VolunteerServer.Listener {
+
+    private static final String PREFS_NAME = "ryadom_backend";
+    private static final String KEY_VOL_ID = "backend_volunteer_id";
+    private static final String KEY_VOL_NAME = "backend_volunteer_name";
 
     private ActivityVolunteerBinding b;
     private Prefs prefs;
     private VolunteerServer server;
     private boolean starting;
     private boolean ignoreSwitch;
+    private int backendVolunteerId = -1;
+    private String syncedVolunteerName = "";
+    private int helpedCount = 0;
+    private GeoPoint lastPoint;
 
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), this::onPermissions);
@@ -42,6 +56,10 @@ public class VolunteerActivity extends AppCompatActivity implements VolunteerSer
         server = App.get().volunteerServer();
         server.addListener(this);
 
+        SharedPreferences sp = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        backendVolunteerId = sp.getInt(KEY_VOL_ID, -1);
+        syncedVolunteerName = sp.getString(KEY_VOL_NAME, "");
+
         b.toolbar.setNavigationOnClickListener(v -> finish());
         b.rowOnline.setOnClickListener(v -> b.switchOnline.toggle());
         b.switchOnline.setOnCheckedChangeListener((v, checked) -> {
@@ -51,6 +69,7 @@ public class VolunteerActivity extends AppCompatActivity implements VolunteerSer
         });
         b.infoName.setText(getString(R.string.vol_name, volunteerName()));
         render();
+        syncVolunteerProfile(null, false);
     }
 
     @Override
@@ -84,12 +103,14 @@ public class VolunteerActivity extends AppCompatActivity implements VolunteerSer
         LocationProvider.getCurrent(this, point -> {
             if (isFinishing() || isDestroyed()) return;
             starting = false;
+            lastPoint = point;
             showLocation(point);
             if (!b.switchOnline.isChecked()) {
                 render();
                 return; // пока искали координаты, волонтёр передумал
             }
             server.start(prefs.deviceId(), volunteerName(), point);
+            syncVolunteerProfile(point, true);
             render();
         });
     }
@@ -106,7 +127,106 @@ public class VolunteerActivity extends AppCompatActivity implements VolunteerSer
     private void goOffline() {
         starting = false;
         server.stop();
+        syncVolunteerStatus(false, lastPoint);
         render();
+    }
+
+    private void syncVolunteerProfile(GeoPoint point, boolean online) {
+        String currentName = volunteerName();
+        GeoPoint activePoint = point != null ? point : lastPoint;
+
+        // Если имя не менялось и профиль уже создан в БД — не создаём дубликат, а обновляем статус и координаты.
+        if (backendVolunteerId > 0 && currentName.equals(syncedVolunteerName)) {
+            syncVolunteerStatus(online, activePoint);
+            return;
+        }
+
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("name", currentName);
+            payload.put("district", formatDistrict(activePoint));
+            payload.put("route_note", formatCoords(activePoint));
+
+            ApiClient.postJson("/volunteers", payload.toString(), new ApiClient.Callback() {
+                @Override
+                public void onSuccess(int code, String body) {
+                    if (isFinishing() || isDestroyed() || code < 200 || code >= 300) return;
+                    try {
+                        JSONObject resp = new JSONObject(body);
+                        JSONObject vol = resp.optJSONObject("volunteer");
+                        if (vol == null) vol = resp;
+                        int id = vol.optInt("id", -1);
+                        helpedCount = vol.optInt("helped_count", helpedCount);
+                        if (id > 0) {
+                            backendVolunteerId = id;
+                            syncedVolunteerName = currentName;
+                            getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                                    .edit()
+                                    .putInt(KEY_VOL_ID, id)
+                                    .putString(KEY_VOL_NAME, currentName)
+                                    .apply();
+                            syncVolunteerStatus(online, activePoint);
+                        }
+                        render();
+                    } catch (Exception e) {
+                        Log.w("RyadomVol", "Parse error: " + e.getMessage());
+                    }
+                }
+
+                @Override
+                public void onError(String error) {
+                    Log.w("RyadomVol", "Volunteer sync error: " + error);
+                }
+            });
+        } catch (Exception e) {
+            Log.w("RyadomVol", "Payload error: " + e.getMessage());
+        }
+    }
+
+    private void syncVolunteerStatus(boolean online, GeoPoint point) {
+        if (backendVolunteerId <= 0) return;
+        try {
+            JSONObject payload = new JSONObject();
+            payload.put("is_online", online);
+            String eventText = online ? "На линии" : "Не в сети";
+            if (point != null && !point.isFallback()) {
+                eventText = eventText + " (" + formatCoords(point) + ")";
+            }
+            payload.put("last_event", eventText);
+
+            ApiClient.postJson("/volunteers/" + backendVolunteerId + "/status", payload.toString(),
+                    new ApiClient.Callback() {
+                        @Override
+                        public void onSuccess(int code, String body) {
+                            if (isFinishing() || isDestroyed() || code < 200 || code >= 300) return;
+                            try {
+                                JSONObject resp = new JSONObject(body);
+                                JSONObject vol = resp.optJSONObject("volunteer");
+                                if (vol == null) vol = resp;
+                                helpedCount = vol.optInt("helped_count", helpedCount);
+                                render();
+                            } catch (Exception ignored) {
+                            }
+                        }
+
+                        @Override
+                        public void onError(String error) {
+                            Log.w("RyadomVol", "Status sync error: " + error);
+                        }
+                    });
+        } catch (Exception e) {
+            Log.w("RyadomVol", "Status payload error: " + e.getMessage());
+        }
+    }
+
+    private String formatDistrict(GeoPoint point) {
+        if (point == null || point.isFallback()) return "Центр";
+        return String.format(Locale.US, "%.3f,%.3f", point.lat, point.lon);
+    }
+
+    private String formatCoords(GeoPoint point) {
+        if (point == null || point.isFallback()) return "Центр";
+        return String.format(Locale.US, "%.5f,%.5f", point.lat, point.lon);
     }
 
     private void setSwitch(boolean on) {
@@ -118,6 +238,9 @@ public class VolunteerActivity extends AppCompatActivity implements VolunteerSer
     private void render() {
         boolean online = server.isRunning();
         if (!starting) setSwitch(online);
+        String statsSuffix = backendVolunteerId > 0
+                ? "\nПрофиль #" + backendVolunteerId + " • Помощей оказано: " + helpedCount
+                : "";
         if (starting) {
             Ui.tintDot(b.statusDot, R.color.wait);
             b.statusTitle.setText(R.string.vol_starting);
@@ -125,11 +248,11 @@ public class VolunteerActivity extends AppCompatActivity implements VolunteerSer
         } else if (online) {
             Ui.tintDot(b.statusDot, R.color.ok);
             b.statusTitle.setText(R.string.vol_online);
-            b.statusDetail.setText(R.string.vol_online_desc);
+            b.statusDetail.setText(getString(R.string.vol_online_desc) + statsSuffix);
         } else {
             Ui.tintDot(b.statusDot, R.color.text_secondary);
             b.statusTitle.setText(R.string.vol_offline);
-            b.statusDetail.setText(R.string.vol_offline_desc);
+            b.statusDetail.setText(getString(R.string.vol_offline_desc) + statsSuffix);
         }
     }
 
@@ -169,7 +292,10 @@ public class VolunteerActivity extends AppCompatActivity implements VolunteerSer
     protected void onDestroy() {
         server.removeListener(this);
         // Ушли с экрана волонтёра — уходим с линии (в MVP нет фоновой службы).
-        if (isFinishing()) server.stop();
+        if (isFinishing()) {
+            server.stop();
+            syncVolunteerStatus(false, lastPoint);
+        }
         super.onDestroy();
     }
 }
