@@ -17,8 +17,20 @@
 
     <uses-permission android:name="android.permission.VIBRATE" />
 
+    <!-- Координаты волонтёра, пока он едет с открытым навигатором; видно уведомление -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <uses-feature android:name="android.hardware.microphone" android:required="true" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
+
+    <!-- Без этого с Android 11 служба распознавания речи не видна -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
 
     <application
         android:name=".App"
@@ -31,7 +43,7 @@
         android:theme="@style/Theme.Ryadom">
 
         <activity
-            android:name=".ui.RoleActivity"
+            android:name=".ui.auth.RoleSelectActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -40,19 +52,62 @@
         </activity>
 
         <activity
-            android:name=".ui.RequesterActivity"
+            android:name=".ui.auth.RegistrationActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ui.settings.ConnectionSettingsActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ui.map.TrackingActivity"
             android:exported="false"
             android:screenOrientation="portrait" />
 
         <activity
-            android:name=".ui.VolunteerActivity"
-            android:exported="false"
-            android:screenOrientation="portrait" />
-
-        <activity
-            android:name=".ui.IncomingCallActivity"
+            android:name=".ui.seeker.SeekerHomeActivity"
             android:exported="false"
             android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ui.seeker.UrgentCallActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ui.seeker.CreateScheduledRequestActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ui.seeker.VoiceAgentActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ui.volunteer.VolunteerHomeActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ui.volunteer.IncomingCallActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait" />
+
+        <activity
+            android:name=".ui.volunteer.VolunteerActiveTaskActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:windowSoftInputMode="adjustResize"
             android:screenOrientation="portrait" />
 
         <activity
@@ -60,7 +115,10 @@
             android:exported="false"
             android:launchMode="singleTop"
             android:screenOrientation="portrait" />
+
+        <service
+            android:name=".location.TripService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
     </application>
-
-
 </manifest>

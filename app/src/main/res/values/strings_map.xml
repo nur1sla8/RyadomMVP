@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_title">Где мы сейчас</string>
+    <string name="map_cd">Карта с двумя точками. Расстояние написано под картой.</string>
+    <string name="map_attribution">© участники OpenStreetMap</string>
+    <string name="map_navigate">Открыть навигатор</string>
+    <string name="map_step">Сделать шаг навстречу (тест)</string>
+    <string name="map_no_app">На телефоне нет приложения с картами</string>
+    <string name="map_wait">Ждём координаты второго участника</string>
+    <string name="map_closed">Помощь завершена, координаты больше не передаются</string>
+    <string name="map_requester">Получатель: %1$s</string>
+    <string name="map_volunteer">Волонтёр: %1$s</string>
+    <string name="map_test">Координаты тестовые, расстояние может быть неверным</string>
+    <string name="map_silent">Нет связи с участником %1$d с, точка могла устареть</string>
+    <string name="map_updated">Координаты обновляются автоматически</string>
+    <string name="trip_channel">Поездка к человеку</string>
+    <string name="trip_title">Вы в пути</string>
+    <string name="trip_text">Передаём ваше местоположение человеку, которому вы помогаете</string>
+</resources>

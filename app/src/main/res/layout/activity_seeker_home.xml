@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Ryadom.Toolbar"
+        app:menu="@menu/home"
+        app:title="@string/app_name" />
+
+
+    <TextView
+        android:id="@+id/banner"
+        style="@style/Text.Secondary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:background="@color/wait_soft"
+        android:paddingStart="20dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="10dp"
+        android:textColor="@color/text"
+        android:visibility="gone" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+    <ScrollView
+        android:id="@+id/home"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout style="@style/Screen.Content">
+
+            <com.ryadom.app.ui.HoldToCallButton
+                android:id="@+id/holdButton"
+                android:layout_width="236dp"
+                android:layout_height="236dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:contentDescription="@string/hold_cd" />
+
+            <TextView
+                android:id="@+id/holdHint"
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/hold_hint"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnVoice"
+                    style="@style/Widget.Ryadom.Button.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    android:minHeight="104dp"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="14dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/seeker_voice"
+                    app:icon="@drawable/ic_mic"
+                    app:iconGravity="top"
+                    app:iconPadding="8dp"
+                    app:iconSize="28dp"
+                    app:iconTint="@color/accent"
+                    app:strokeColor="@color/line" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnPlan"
+                    style="@style/Widget.Ryadom.Button.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:minHeight="104dp"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="14dp"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:text="@string/seeker_plan"
+                    app:icon="@drawable/ic_calendar"
+                    app:iconGravity="top"
+                    app:iconPadding="8dp"
+                    app:iconSize="28dp"
+                    app:iconTint="@color/accent"
+                    app:strokeColor="@color/line" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/requestsLabel"
+                style="@style/Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="28dp"
+                android:text="@string/seeker_requests"
+                android:visibility="gone"
+                android:accessibilityHeading="true" />
+
+            <LinearLayout
+                android:id="@+id/requests"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </ScrollView>
+
+        <include
+            android:id="@+id/history"
+            layout="@layout/view_history"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/profile"
+            layout="@layout/view_profile"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/line" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/tabs"
+        style="@style/Widget.Ryadom.BottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:menu="@menu/tabs_seeker" />
+</LinearLayout>

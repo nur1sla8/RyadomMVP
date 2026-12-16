@@ -8,3 +8,9 @@
 /captures/
 .externalNativeBuild/
 .cxx/
+
+# Сервер
+/backend/.venv/
+/backend/*.db
+/backend/*.db-journal
+__pycache__/

@@ -11,65 +11,46 @@
     android:paddingEnd="20dp"
     android:paddingBottom="28dp">
 
-    <LinearLayout
-        android:layout_width="wrap_content"
+    <TextView
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_pill"
-        android:gravity="center_vertical"
-        android:minHeight="38dp"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="16dp">
+        android:gravity="center"
+        android:text="@string/incoming_label"
+        android:textColor="@color/text_secondary" />
 
-        <View
-            android:layout_width="9dp"
-            android:layout_height="9dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/dot"
-            android:backgroundTint="@color/alert"
-            android:importantForAccessibility="no" />
+    <TextView
+        android:id="@+id/avatar"
+        style="@style/Text.Avatar"
+        android:layout_width="104dp"
+        android:layout_height="104dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="20dp"
+        android:textSize="40sp" />
 
-        <TextView
-            style="@style/Text.Label"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:letterSpacing="0.04"
-            android:text="@string/incoming_label"
-            android:textColor="@color/alert" />
-    </LinearLayout>
-
-    <!-- Карточка звонящего и дистанции -->
-    <LinearLayout
+    <TextView
+        android:id="@+id/callerName"
+        style="@style/Text.Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
+        android:gravity="center"
+        android:textSize="32sp" />
+
+    <TextView
+        android:id="@+id/distance"
+        style="@style/Text.Body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center"
+        android:textColor="@color/text_secondary" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
         android:background="@drawable/bg_panel"
-        android:orientation="vertical"
-        android:padding="20dp">
-
-        <TextView
-            android:id="@+id/callerName"
-            style="@style/Text.Title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="34sp" />
-
-        <TextView
-            android:id="@+id/distance"
-            style="@style/Text.Body"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="18sp" />
-    </LinearLayout>
-
-    <!-- Карточка типа помощи с акцентом -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:background="@drawable/bg_vol_status_online"
         android:orientation="vertical"
         android:padding="20dp">
 
@@ -86,6 +67,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/needs"
+            style="@style/Text.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <View
@@ -97,9 +86,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_panel"
-        android:orientation="vertical"
-        android:padding="18dp">
+        android:orientation="vertical">
 
         <TextView
             android:id="@+id/countdown"
@@ -118,6 +105,7 @@
             android:max="1000"
             app:indicatorColor="@color/wait"
             app:trackColor="@color/wait_soft"
+            app:trackStopIndicatorSize="0dp"
             app:trackCornerRadius="4dp"
             app:trackThickness="6dp" />
     </LinearLayout>
@@ -130,7 +118,7 @@
         android:minHeight="78dp"
         android:text="@string/accept"
         android:textSize="22sp"
-        app:backgroundTint="@color/ok" />
+        app:backgroundTint="@color/button_ok" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnDecline"

@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Ryadom.Toolbar.Back"
+        app:title="@string/voice_title" />
+
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout style="@style/Screen.Content">
+
+            <LinearLayout
+                android:id="@+id/listenPanel"
+                style="@style/Widget.Ryadom.Panel">
+
+            <TextView
+                android:id="@+id/prompt"
+                style="@style/Text.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:text="@string/voice_prompt"
+                android:accessibilityLiveRegion="polite"
+                android:textSize="26sp" />
+
+            <TextView
+                android:id="@+id/heard"
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:textColor="@color/text_secondary" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/level"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:importantForAccessibility="no"
+                android:max="100"
+                app:indicatorColor="@color/ok"
+                app:trackColor="@color/neutral_soft"
+                app:trackStopIndicatorSize="0dp"
+                app:trackCornerRadius="5dp"
+                app:trackThickness="10dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnMic"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/voice_start"
+                android:minHeight="84dp"
+                android:textSize="22sp"
+                app:icon="@drawable/ic_mic"
+                app:iconGravity="textStart"
+                app:iconSize="28dp"
+                app:iconTint="@color/surface" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSettings"
+                style="@style/Widget.Ryadom.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/open_settings"
+                android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/previewPanel"
+                style="@style/Widget.Ryadom.Panel"
+                android:visibility="gone">
+
+            <TextView
+                android:id="@+id/previewTitle"
+                style="@style/Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="0dp"
+                android:text="@string/voice_preview"
+                android:accessibilityLiveRegion="polite"
+                android:accessibilityHeading="true" />
+
+            <TextView
+                style="@style/Text.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/what_needed" />
+
+            <TextView
+                android:id="@+id/previewCategory"
+                style="@style/Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" />
+
+            <TextView
+                style="@style/Text.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/plan_when" />
+
+            <TextView
+                android:id="@+id/previewWhen"
+                style="@style/Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" />
+
+            <TextView
+                style="@style/Text.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="@string/plan_details" />
+
+            <TextView
+                android:id="@+id/previewDescription"
+                style="@style/Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" />
+
+            <TextView
+                android:id="@+id/previewProblem"
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:visibility="gone"
+                android:accessibilityLiveRegion="polite"
+                android:textColor="@color/alert" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnConfirm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:text="@string/voice_confirm"
+                android:minHeight="84dp"
+                android:textSize="21sp"
+                app:backgroundTint="@color/button_ok" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAgain"
+                style="@style/Widget.Ryadom.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/voice_again"
+                android:minHeight="76dp"
+                android:textSize="20sp" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnManual"
+                style="@style/Widget.Ryadom.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/voice_manual" />
+
+            <TextView
+                style="@style/Text.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/voice_note" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

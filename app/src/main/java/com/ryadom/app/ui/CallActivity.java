@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.WindowManager;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -40,6 +41,7 @@ public class CallActivity extends AppCompatActivity implements CallSession.Liste
         b = ActivityCallBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         session = App.get().callSession();
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         b.btnMic.setOnClickListener(v -> session.setMuted(!session.isMuted()));
         b.btnSpeaker.setOnClickListener(v -> session.setSpeaker(!session.isSpeakerOn()));
@@ -84,6 +86,7 @@ public class CallActivity extends AppCompatActivity implements CallSession.Liste
         }
 
         b.peerName.setText(session.peerName());
+        b.avatar.setText(Ui.initial(session.peerName()));
         b.peerRole.setText(session.isCaller()
                 ? getString(R.string.call_role_volunteer)
                 : getString(R.string.call_role_requester, session.helpType()));

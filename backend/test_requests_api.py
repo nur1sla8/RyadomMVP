@@ -1,0 +1,237 @@
+"""Тесты заявок, каскада и пересылки голоса: .venv/bin/python -m unittest test_requests_api"""
+import os
+import socket
+import tempfile
+import threading
+import unittest
+import uuid
+from unittest import mock
+
+from flask import Flask
+
+import db
+import requests_api as api
+import voice_ai
+
+
+class Client:
+    def __init__(self, test, role, name, lat=43.0, **profile):
+        self.http, self.lat = test.app.test_client(), lat
+        body = self.http.post("/v2/register", json={"role": role, "firstName": name, **profile}).get_json()
+        self.id, self.headers = body["id"], {"Authorization": f"Bearer {body['token']}"}
+
+    def post(self, path, **data):
+        r = self.http.post("/v2" + path, json=data, headers=self.headers)
+        return r.status_code, r.get_json()
+
+    def sync(self, online=True):
+        return self.post("/sync", lat=self.lat, lon=76.0, online=online)[1]
+
+    def create(self, kind="URGENT", **extra):
+        data = {"id": str(uuid.uuid4()), "type": kind, "category": "PHARMACY", "lat": 43.0, "lon": 76.0, **extra}
+        if kind == "PLANNED":
+            data.setdefault("scheduledAt", api.now_ms() + 3600_000)
+        return self.post("/requests", **data)[1]
+
+
+class RequestsTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        db._backend, db.SQLITE_PATH = "sqlite", os.path.join(self.tmp.name, "t.db")
+        with db.db_cursor() as cur:
+            for s in db.SCHEMA:
+                cur.execute(s.format(pk="INTEGER PRIMARY KEY AUTOINCREMENT"))
+        api._presence.clear()
+        self.now = 1_800_000_000_000
+        self._real_now, api.now_ms = api.now_ms, lambda: self.now
+        self.app = Flask(__name__)
+        self.app.register_blueprint(api.v2)
+        self.human = Client(self, "REQUESTER", "Анна", lastName="Ли", phone="+7700", address="Абая 1")
+
+    def tearDown(self):
+        api.now_ms = self._real_now
+        self.tmp.cleanup()
+
+    def volunteers(self, *lats):
+        result = [Client(self, "VOLUNTEER", f"В{i}", lat) for i, lat in enumerate(lats)]
+        for v in result:
+            v.sync()
+        return result
+
+    def mine(self):
+        return self.human.sync()["requests"][0]
+
+    def test_cascade_nearest_decline_timeout_accept(self):
+        far, near, mid = self.volunteers(43.03, 43.001, 43.01)
+        self.human.create()
+        offer = near.sync()["offer"]
+        self.assertNotIn("offer", far.sync())
+        near.post(f"/offers/{offer['id']}/decline")
+        offer = mid.sync()["offer"]
+        for _ in range(3):  # все на связи, но второй не отвечает
+            self.now += 5_000
+            for c in (self.human, near, mid, far):
+                c.sync()
+        self.assertNotIn("offer", mid.sync())
+        self.assertEqual((409, {"error": "OFFER_GONE"}), mid.post(f"/offers/{offer['id']}/accept"))
+        status, body = far.post(f"/offers/{far.sync()['offer']['id']}/accept")
+        self.assertEqual((200, "IN_PROGRESS", "ACTIVE"), (status, body["status"], body["callState"]))
+        self.assertEqual(["DECLINED", "NO_ANSWER", "ACCEPTED"], [a["outcome"] for a in self.mine()["attempts"]])
+
+    def test_no_volunteers_then_publish_to_feed(self):
+        self.assertEqual("UNANSWERED", self.human.create()["status"])
+        req = self.mine()
+        self.assertEqual("OPEN", self.human.post(f"/requests/{req['id']}/publish")[1]["status"])
+        vol, = self.volunteers(43.0)
+        self.assertEqual(req["id"], vol.sync()["feed"][0]["id"])
+
+    def test_two_callers_never_ring_one_volunteer_together(self):
+        vol, = self.volunteers(43.0)
+        other = Client(self, "REQUESTER", "Борис")
+        self.human.create()
+        second = other.create()
+        self.assertEqual("SEARCHING", second["status"])  # ждёт, а не получает отказ
+        first_offer = vol.sync()["offer"]
+        vol.post(f"/offers/{first_offer['id']}/decline")
+        other.sync()
+        self.assertEqual(second["id"], vol.sync()["offer"]["request"]["id"])
+
+    def test_cancel_and_lost_caller_stop_ringing(self):
+        vol, = self.volunteers(43.0)
+        offer_id = None
+        req = self.human.create()
+        offer_id = vol.sync()["offer"]["id"]
+        self.human.post(f"/requests/{req['id']}/cancel")
+        self.assertNotIn("offer", vol.sync())
+        self.assertEqual(409, vol.post(f"/offers/{offer_id}/accept")[0])
+        self.human.create()
+        vol.sync()
+        self.now += api.REQUESTER_LOST_MS + 1
+        self.assertNotIn("offer", vol.sync())
+        self.assertEqual("CANCELLED", self.mine()["status"])
+
+    def test_offline_volunteer_is_skipped(self):
+        near, far = self.volunteers(43.001, 43.02)
+        self.human.create()
+        self.now += 5_000
+        far.sync()
+        self.now += 4_000  # ближайший пропал со связи
+        far.sync(), self.human.sync()
+        self.assertIn("offer", far.sync())
+        self.assertEqual("UNREACHABLE", self.mine()["attempts"][0]["outcome"])
+
+    def test_create_is_idempotent(self):
+        request_id = str(uuid.uuid4())
+        self.human.create("PLANNED", id=request_id)
+        self.human.create("PLANNED", id=request_id)
+        self.assertEqual(1, len(self.human.sync()["requests"]))
+
+    def test_only_one_volunteer_takes_request(self):
+        vols = self.volunteers(*[43.0] * 6)
+        req = self.human.create("PLANNED")
+        codes, barrier = [], threading.Barrier(len(vols))
+
+        def take(v):
+            barrier.wait()
+            codes.append(v.post(f"/requests/{req['id']}/take")[0])
+
+        threads = [threading.Thread(target=take, args=(v,)) for v in vols]
+        [t.start() for t in threads], [t.join() for t in threads]
+        self.assertEqual([200] + [409] * 5, sorted(codes))
+
+    def test_private_data_is_hidden(self):
+        vol, stranger = self.volunteers(43.0, 43.0)
+        req = self.human.create("PLANNED")
+        for item in vol.sync()["feed"]:
+            self.assertFalse({"code", "requesterPhone", "requesterAddress", "requesterLat"} & item.keys())
+            self.assertEqual("Анна", item["requesterName"])
+        taken = vol.post(f"/requests/{req['id']}/take")[1]
+        self.assertEqual("Абая 1", taken["requesterAddress"])
+        self.assertNotIn("code", taken)
+        self.assertNotIn("code", vol.sync()["requests"][0])
+        self.assertNotIn("code", self.mine())  # работа ещё идёт
+        self.assertEqual("AWAITING_CODE", vol.post(f"/requests/{req['id']}/finish")[1]["status"])
+        self.assertRegex(self.mine()["code"], r"^\d{4}$")
+        self.assertNotIn("code", vol.sync()["requests"][0])
+        self.assertEqual(404, stranger.post(f"/requests/{req['id']}/confirm", code="0000")[0])
+        self.assertEqual([], stranger.sync()["requests"])
+
+    def test_code_counts_once_and_locks(self):
+        vol, = self.volunteers(43.0)
+        req = self.human.create("PLANNED", durationMin=90)
+        path = f"/requests/{req['id']}/confirm"
+        vol.post(f"/requests/{req['id']}/take")
+        self.assertEqual(409, vol.post(path, code="0000")[0])  # сначала «Работа выполнена»
+        vol.post(f"/requests/{req['id']}/finish")
+        code = self.mine()["code"]
+        wrong = "0000" if code != "0000" else "1111"
+        self.assertEqual([400] * 4 + [429], [vol.post(path, code=wrong)[0] for _ in range(5)])
+        self.assertEqual(429, vol.post(path, code=code)[0])
+        self.now += api.CODE_LOCK_MS
+        for _ in range(2):
+            self.assertEqual("COMPLETED", vol.post(path, code=code)[1]["status"])
+        self.assertEqual({"helped": 1, "minutes": 90, "points": 15}, vol.sync()["stats"])
+
+    def test_release_returns_to_feed(self):
+        vol, = self.volunteers(43.0)
+        req = self.human.create("PLANNED")
+        vol.post(f"/requests/{req['id']}/take")
+        self.assertEqual(200, vol.post(f"/requests/{req['id']}/release")[0])
+        self.assertEqual("OPEN", self.mine()["status"])
+        self.assertEqual(1, len(vol.sync()["feed"]))
+
+    def test_call_end_keeps_request_and_lost_peer_ends_call(self):
+        vol, = self.volunteers(43.0)
+        req = self.human.create()
+        vol.post(f"/offers/{vol.sync()['offer']['id']}/accept")
+        self.assertEqual("ACTIVE", self.mine()["callState"])
+        self.now += api.CALL_LOST_MS + 1
+        mine = self.mine()
+        self.assertEqual(("ENDED", "IN_PROGRESS"), (mine["callState"], mine["status"]))
+        self.assertNotIn("audioKey", mine)
+        self.assertEqual(200, vol.post(f"/requests/{req['id']}/end-call")[0])
+
+    def test_voice_without_ai_key_is_reported(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop("ANTHROPIC_API_KEY", None)
+            self.assertEqual((503, {"error": "AI_UNAVAILABLE"}), self.human.post("/voice", phrase="аптека"))
+
+    def test_voice_answer_is_validated(self):
+        good = {"category": "PHARMACY", "when": "2026-12-17T15:00", "description": "Лекарство", "urgent": False}
+        self.assertEqual(good, voice_ai.validate(good))
+        self.assertIsNone(voice_ai.validate({**good, "category": "HACK"})["category"])
+        self.assertIsNone(voice_ai.validate({**good, "when": "завтра"})["when"])
+
+    def test_auth_and_roles(self):
+        self.human.headers = {}
+        self.assertEqual(401, self.human.post("/sync")[0])
+        vol, = self.volunteers(43.0)
+        self.assertEqual(403, vol.post("/requests")[0])
+
+
+class RelayTest(unittest.TestCase):
+    def test_forwards_between_two_sides_only(self):
+        relay = api.AudioRelay()
+        relay.start(0, "127.0.0.1")
+        relay.open("room", "a", "b")
+        a, b, thief = (socket.socket(socket.AF_INET, socket.SOCK_DGRAM) for _ in range(3))
+        target = ("127.0.0.1", relay.port)
+        key_a, key_b = (bytes.fromhex(relay.key_for("room", u)) for u in "ab")
+        for s in (a, b, thief):
+            s.settimeout(1)
+        b.sendto(key_b + b"\0", target)
+        a.sendto(key_a + b"hello", target)
+        self.assertEqual(b"hello", b.recv(100))
+        b.sendto(key_b + b"hi", target)
+        self.assertEqual(b"hi", a.recv(100))
+        thief.sendto(b"x" * 16 + b"noise", target)
+        relay.close("room")
+        a.sendto(key_a + b"late", target)
+        b.settimeout(0.3)
+        with self.assertRaises(TimeoutError):
+            b.recv(100)
+        [s.close() for s in (a, b, thief)]
+
+
+if __name__ == "__main__":
+    unittest.main()

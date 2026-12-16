@@ -21,9 +21,10 @@ import java.net.DatagramPacket;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
 import java.net.SocketTimeoutException;
+import java.util.Arrays;
 
 /**
- * Голос «точка-точка» по UDP: сырые PCM-кадры 16 кГц / 16 бит / моно по 20 мс (~32 КБ/с).
+ * Голос по UDP — напрямую собеседнику или через сервер (тогда каждый пакет начинается с ключа звонка): сырые PCM-кадры 16 кГц / 16 бит / моно по 20 мс (~32 КБ/с).
  * Для локальной Wi-Fi-сети этого достаточно; кодек (Opus) и джиттер-буфер — следующий шаг.
  */
 public final class AudioLink {
@@ -34,11 +35,17 @@ public final class AudioLink {
         void onAudioError(String message);
     }
 
+    public interface PeerMuteListener {
+        void onPeerMuted(boolean muted);
+    }
+
     private final Context ctx;
     private final DatagramSocket socket;
     private final InetAddress peer;
     private final int peerPort;
     private final ErrorListener errorListener;
+    private final byte[] key;
+    private final PeerMuteListener muteListener;
     private final AudioManager audioManager;
 
     private AudioRecord record;
@@ -54,6 +61,14 @@ public final class AudioLink {
     private int previousAudioMode = AudioManager.MODE_NORMAL;
 
     public AudioLink(Context ctx, DatagramSocket socket, InetAddress peer, int peerPort, ErrorListener errorListener) {
+        this(ctx, socket, peer, peerPort, new byte[0], errorListener, null);
+    }
+
+    /** @param key ключ звонка для пересылки через сервер; пустой при прямом соединении */
+    public AudioLink(Context ctx, DatagramSocket socket, InetAddress peer, int peerPort, byte[] key,
+                     ErrorListener errorListener, PeerMuteListener muteListener) {
+        this.key = key;
+        this.muteListener = muteListener;
         this.ctx = ctx.getApplicationContext();
         this.socket = socket;
         this.peer = peer;
@@ -130,11 +145,11 @@ public final class AudioLink {
     }
 
     private void sendLoop(int frameBytes) {
-        byte[] frame = new byte[frameBytes];
-        byte[] keepalive = new byte[]{0};
+        byte[] frame = Arrays.copyOf(key, key.length + frameBytes);
+        byte[] keepalive = Arrays.copyOf(key, key.length + 1);
         long lastKeepalive = 0;
         while (running) {
-            int n = record.read(frame, 0, frame.length);
+            int n = record.read(frame, key.length, frameBytes);
             if (n <= 0) {
                 if (n == AudioRecord.ERROR_INVALID_OPERATION || n == AudioRecord.ERROR_DEAD_OBJECT) {
                     fail("Микрофон перестал отвечать");
@@ -146,11 +161,11 @@ public final class AudioLink {
                 if (muted) {
                     long now = System.currentTimeMillis();
                     if (now - lastKeepalive >= Config.AUDIO_KEEPALIVE_MS) {
-                        socket.send(new DatagramPacket(keepalive, 1, peer, peerPort));
+                        socket.send(new DatagramPacket(keepalive, keepalive.length, peer, peerPort));
                         lastKeepalive = now;
                     }
                 } else {
-                    socket.send(new DatagramPacket(frame, n, peer, peerPort));
+                    socket.send(new DatagramPacket(frame, key.length + n, peer, peerPort));
                 }
             } catch (IOException e) {
                 if (socket.isClosed()) return;
@@ -162,6 +177,7 @@ public final class AudioLink {
 
     private void receiveLoop() {
         byte[] buf = new byte[4096];
+        boolean lastPeerMuted = false;
         try {
             socket.setSoTimeout(500);
         } catch (IOException ignored) {
@@ -178,6 +194,13 @@ public final class AudioLink {
             }
             if (!peer.equals(p.getAddress())) continue;
             lastPacketAt = System.currentTimeMillis();
+            if (muteListener != null) {
+                boolean peerMuted = p.getLength() == 1; // собеседник шлёт только «я на связи»
+                if (peerMuted != lastPeerMuted) {
+                    lastPeerMuted = peerMuted;
+                    muteListener.onPeerMuted(peerMuted);
+                }
+            }
             int len = p.getLength() & ~1; // целое число 16-битных сэмплов
             if (len >= 2 && track != null) {
                 track.write(buf, 0, len);

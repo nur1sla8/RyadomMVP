@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat;
 
 import com.ryadom.app.Config;
 import com.ryadom.app.model.GeoPoint;
+import com.ryadom.app.util.Prefs;
 
 /**
  * Получение текущих координат без Google Play Services (работает и на эмуляторах без GMS).
@@ -43,6 +44,11 @@ public final class LocationProvider {
 
     @SuppressLint("MissingPermission")
     public static void getCurrent(Context ctx, Callback cb) {
+        GeoPoint simulated = new Prefs(ctx).simulatedLocation();
+        if (simulated != null) {
+            cb.onLocation(simulated);
+            return;
+        }
         if (!hasPermission(ctx)) {
             cb.onLocation(fallback());
             return;
@@ -130,7 +136,7 @@ public final class LocationProvider {
         return best;
     }
 
-    private static GeoPoint toPoint(Location l, GeoPoint.Source src) {
+    static GeoPoint toPoint(Location l, GeoPoint.Source src) {
         return new GeoPoint(l.getLatitude(), l.getLongitude(), src, l.hasAccuracy() ? l.getAccuracy() : 0);
     }
 }
