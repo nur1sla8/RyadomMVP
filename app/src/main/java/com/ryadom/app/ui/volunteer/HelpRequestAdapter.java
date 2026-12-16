@@ -72,6 +72,7 @@ final class HelpRequestAdapter extends ListAdapter<HelpRequest, HelpRequestAdapt
         h.b.when.setText(urgent ? ctx.getString(R.string.feed_urgent) : When.format(ctx, r.scheduledAt));
         h.b.when.setTextColor(ContextCompat.getColor(ctx, urgent ? R.color.alert : R.color.text_secondary));
         h.b.category.setText(Ui.titleOf(r));
+        h.b.icon.setImageResource(Ui.iconOf(r));
         String person = Double.isNaN(r.distanceM) ? ctx.getString(R.string.feed_person_far, r.requesterName)
                 : ctx.getString(R.string.feed_person, r.requesterName, Geo.formatDistance(r.distanceM));
         boolean test = r.locationTest && !Double.isNaN(r.distanceM);

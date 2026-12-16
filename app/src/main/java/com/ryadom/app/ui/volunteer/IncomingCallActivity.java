@@ -57,6 +57,7 @@ public class IncomingCallActivity extends AppCompatActivity implements IncomingC
         server.addListener(this);
 
         b.callerName.setText(call.callerName);
+        b.avatar.setText(Ui.initial(call.callerName));
         b.helpType.setText(call.helpType.isEmpty() ? getString(R.string.help_unspecified) : call.helpType);
         Ui.show(b.needs, !call.needs.isEmpty());
         b.needs.setText(getString(R.string.task_needs, call.needs));

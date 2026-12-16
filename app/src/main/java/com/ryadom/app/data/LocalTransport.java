@@ -229,8 +229,8 @@ final class LocalTransport implements Transport {
         Json.put(item.json, "requesterLon", myLon);
         Json.put(item.json, "requesterNeeds", "Коляска, нужен пандус");
         Json.put(item.json, "trustedName", "Данияр");
-        Json.put(item.json, "trustedPhone", "+7 700 000 00 01");
-        Json.put(item.json, "requesterPhone", "+7 700 000 00 00");
+        Json.put(item.json, "trustedPhone", "+996 700 000 001");
+        Json.put(item.json, "requesterPhone", "+996 700 000 000");
         Json.put(item.json, "requesterAddress", "ул. Примерная, 1");
         mine.add(0, item);
     }
@@ -308,7 +308,7 @@ final class LocalTransport implements Transport {
     private void botAccepts(Item item, long now) {
         item.set(Status.IN_PROGRESS, now);
         Json.put(item.json, "volunteerName", BOTS[2]);
-        Json.put(item.json, "volunteerPhone", "+7 700 000 00 00");
+        Json.put(item.json, "volunteerPhone", "+996 700 000 000");
         Json.put(item.json, "volunteerOrganization", "Демо-волонтёр");
     }
 

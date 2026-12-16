@@ -1,25 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Нейтральная тёплая светлая база, высокий контраст текста -->
-    <color name="bg">#F6F5F2</color>
+    <!-- Фон и текст -->
+    <color name="bg">#F5F7F8</color>
     <color name="surface">#FFFFFF</color>
-    <color name="line">#E2E0DA</color>
-    <color name="text">#111111</color>
-    <color name="text_secondary">#55534E</color>
-    <color name="disabled">#B9B6AE</color>
+    <color name="line">#DCE2E6</color>
+    <!-- Рамка полей и кнопок: контраст с белым не ниже 3:1 -->
+    <color name="control_stroke">#7B8893</color>
+    <color name="text">#18222B</color>
+    <color name="text_secondary">#4E5B66</color>
+    <color name="disabled">#A9B3BB</color>
+    <color name="neutral_soft">#E9EDF0</color>
+    <color name="ink">#18222B</color>
 
-    <!-- Вызов помощи / завершение звонка -->
+    <!-- Единственный акцент: главные кнопки, выбранное, активная вкладка -->
+    <color name="accent">#1C4E73</color>
+    <color name="accent_soft">#E3ECF3</color>
+
+    <!-- Только срочный вызов, ошибка, отказ -->
     <color name="alert">#B3261E</color>
     <color name="alert_pressed">#8C1D17</color>
-    <color name="alert_soft">#F6DEDB</color>
+    <color name="alert_soft">#F7E1DF</color>
 
-    <!-- Волонтёр на линии / принять -->
+    <!-- Только «на линии», принять звонок, помощь подтверждена -->
     <color name="ok">#1E6B3A</color>
+    <color name="ok_soft">#DFEEE4</color>
 
     <!-- Ожидание -->
-    <color name="wait">#8A5300</color>
-    <color name="wait_soft">#FBEFD9</color>
-
-    <color name="neutral_soft">#ECEBE7</color>
-    <color name="ink">#1D1D1B</color>
+    <color name="wait">#7F4D00</color>
+    <color name="wait_soft">#FAEED8</color>
 </resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="seeker_voice">Сказать голосом</string>
-    <string name="seeker_plan">Заявка на другое время</string>
+    <string name="seeker_plan">На другое время</string>
     <string name="seeker_requests">Мои заявки</string>
     <string name="seeker_publish">Отправить всем волонтёрам</string>
     <string name="seeker_call_volunteer">Позвонить волонтёру</string>
@@ -10,8 +10,8 @@
     <string name="seeker_code_hint">Назовите этот код волонтёру, если он помог</string>
     <string name="seeker_code_cd">Код подтверждения: %1$s</string>
     <string name="seeker_helper">%1$s\n%2$s</string>
-    <string name="cancel_question">Отменить заявку?</string>
-    <string name="cancel_question_active">Волонтёр уже назначен и может быть в пути. Отменить заявку?</string>
+    <string name="cancel_question">Волонтёры больше не увидят её в списке.</string>
+    <string name="cancel_question_active">Волонтёр уже назначен и может быть в пути. Мы сообщим ему об отмене.</string>
     <string name="cancel_yes">Да, отменить</string>
     <string name="cancel_no">Не отменять</string>
     <string name="rs_searching">Ищем волонтёра</string>
@@ -24,8 +24,7 @@
     <string name="plan_title">Новая заявка</string>
     <string name="plan_when">Когда</string>
     <string name="plan_pick_date">Выбрать дату</string>
-    <string name="plan_pick_time">Выбрать время</string>
-    <string name="plan_date">Дата: %1$s</string>
+    <string name="plan_pick_time">Другое время</string>
     <string name="plan_time">Время: %1$s</string>
     <string name="plan_details">Подробности</string>
     <string name="plan_details_hint">Что нужно сделать</string>
@@ -75,4 +74,22 @@
     <string name="err_wrong_status">Заявка уже изменилась</string>
     <string name="err_bad_time">Это время уже прошло или слишком далеко</string>
     <string name="err_action">Не получилось. Попробуйте ещё раз.</string>
+    <string name="tab_home">Главная</string>
+    <string name="tab_profile">Профиль</string>
+    <string name="history_empty">Здесь появятся ваши заявки</string>
+    <string name="cancel_title">Отменить заявку?</string>
+    <string name="plan_sent_desc">Её увидят волонтёры рядом. Когда кто-то возьмёт заявку, его имя появится на главном экране.</string>
+    <string name="plan_done">Понятно</string>
+    <string name="plan_prev_month">Предыдущий месяц</string>
+    <string name="plan_next_month">Следующий месяц</string>
+    <string name="plan_date_cd">Месяц: %1$s. Выбрать дату в календаре</string>
+    <string-array name="week_days">
+        <item>пн</item>
+        <item>вт</item>
+        <item>ср</item>
+        <item>чт</item>
+        <item>пт</item>
+        <item>сб</item>
+        <item>вс</item>
+    </string-array>
 </resources>

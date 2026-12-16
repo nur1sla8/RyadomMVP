@@ -12,10 +12,6 @@
         app:menu="@menu/home"
         app:title="@string/volunteer_title" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/line" />
 
     <TextView
         android:id="@+id/banner"
@@ -31,6 +27,11 @@
         android:textColor="@color/text"
         android:visibility="gone" />
 
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/list"
         android:layout_width="match_parent"
@@ -40,4 +41,27 @@
         android:paddingEnd="20dp"
         android:paddingBottom="28dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <include
+            android:id="@+id/history"
+            layout="@layout/view_history"
+            android:visibility="gone" />
+
+        <include
+            android:id="@+id/profile"
+            layout="@layout/view_profile"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/line" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/tabs"
+        style="@style/Widget.Ryadom.BottomNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:menu="@menu/tabs_volunteer" />
 </LinearLayout>

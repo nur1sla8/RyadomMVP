@@ -86,6 +86,7 @@ public class CallActivity extends AppCompatActivity implements CallSession.Liste
         }
 
         b.peerName.setText(session.peerName());
+        b.avatar.setText(Ui.initial(session.peerName()));
         b.peerRole.setText(session.isCaller()
                 ? getString(R.string.call_role_volunteer)
                 : getString(R.string.call_role_requester, session.helpType()));

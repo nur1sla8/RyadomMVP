@@ -2,39 +2,40 @@
 <resources>
     <!-- Кнопки: крупные зоны нажатия, без капслока -->
     <style name="Widget.Ryadom.Button" parent="Widget.Material3.Button">
-        <item name="android:minHeight">64dp</item>
-        <item name="android:textSize">19sp</item>
+        <item name="android:minHeight">@dimen/touch_button</item>
+        <item name="android:textSize">18sp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="cornerRadius">16dp</item>
+        <item name="cornerRadius">@dimen/radius_control</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
+        <item name="backgroundTint">@color/button_main</item>
     </style>
 
     <style name="Widget.Ryadom.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:minHeight">64dp</item>
-        <item name="android:textSize">19sp</item>
+        <item name="android:minHeight">@dimen/touch_button</item>
+        <item name="android:textSize">18sp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textColor">@color/text</item>
-        <item name="cornerRadius">16dp</item>
-        <item name="strokeColor">@color/text</item>
-        <item name="strokeWidth">2dp</item>
+        <item name="cornerRadius">@dimen/radius_control</item>
+        <item name="strokeColor">@color/control_stroke</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="backgroundTint">@color/surface</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
     </style>
 
     <style name="Text.Title" parent="">
-        <item name="android:textSize">30sp</item>
+        <item name="android:textSize">28sp</item>
         <item name="android:textColor">@color/text</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:letterSpacing">-0.01</item>
     </style>
 
     <style name="Text.Heading" parent="">
-        <item name="android:textSize">22sp</item>
+        <item name="android:textSize">20sp</item>
         <item name="android:textColor">@color/text</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
@@ -56,18 +57,20 @@
     </style>
 
     <style name="Text.Label" parent="">
-        <item name="android:textSize">14sp</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:letterSpacing">0.06</item>
-        <item name="android:textAllCaps">true</item>
     </style>
 
     <style name="Widget.Ryadom.Chip" parent="Widget.Material3.Chip.Filter">
         <item name="android:textSize">17sp</item>
-        <item name="chipMinHeight">52dp</item>
-        <item name="chipCornerRadius">14dp</item>
-        <item name="chipStrokeColor">@color/text</item>
+        <item name="chipMinHeight">@dimen/touch_chip</item>
+        <item name="chipCornerRadius">@dimen/radius_control</item>
+        <item name="chipStrokeColor">@color/chip_stroke</item>
+        <item name="chipIconTint">@color/chip_text</item>
+        <item name="chipIconSize">22dp</item>
+        <item name="chipIconVisible">true</item>
+        <item name="iconStartPadding">8dp</item>
         <item name="chipStrokeWidth">1.5dp</item>
         <item name="chipBackgroundColor">@color/chip_bg</item>
         <item name="android:textColor">@color/chip_text</item>
@@ -83,7 +86,8 @@
     <style name="Widget.Ryadom.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">64dp</item>
-        <item name="android:background">@color/surface</item>
+        <item name="android:background">@color/bg</item>
+        <item name="titleCentered">true</item>
         <item name="titleTextAppearance">@style/Text.Heading</item>
     </style>
 
@@ -96,10 +100,10 @@
     <style name="Widget.Ryadom.Panel" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:layout_marginTop">@dimen/card_gap</item>
         <item name="android:background">@drawable/bg_panel</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:padding">20dp</item>
+        <item name="android:padding">@dimen/card_padding</item>
     </style>
 
     <style name="Widget.Ryadom.Input" parent="Widget.Material3.TextInputLayout.OutlinedBox">
@@ -107,10 +111,10 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginTop">14dp</item>
         <item name="boxBackgroundColor">@color/surface</item>
-        <item name="boxCornerRadiusTopStart">16dp</item>
-        <item name="boxCornerRadiusTopEnd">16dp</item>
-        <item name="boxCornerRadiusBottomStart">16dp</item>
-        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxCornerRadiusTopStart">@dimen/radius_control</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_control</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_control</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_control</item>
         <item name="boxStrokeColor">@color/input_stroke</item>
         <item name="helperTextTextAppearance">@style/Text.Secondary</item>
         <item name="errorTextAppearance">@style/Text.Error</item>
@@ -129,9 +133,79 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:orientation">vertical</item>
-        <item name="android:paddingStart">20dp</item>
-        <item name="android:paddingEnd">20dp</item>
-        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingStart">@dimen/screen_side</item>
+        <item name="android:paddingEnd">@dimen/screen_side</item>
+        <item name="android:paddingTop">8dp</item>
         <item name="android:paddingBottom">28dp</item>
+    </style>
+
+    <!-- Буква имени вместо фотографии -->
+    <style name="Text.Avatar" parent="">
+        <item name="android:background">@drawable/bg_avatar</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:gravity">center</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:textColor">@color/accent</item>
+        <item name="android:textSize">22sp</item>
+    </style>
+
+    <!-- Квадрат со значком категории -->
+    <style name="Widget.Ryadom.Tile" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginEnd">14dp</item>
+        <item name="android:background">@drawable/bg_tile</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:scaleType">center</item>
+        <item name="tint">@color/accent</item>
+    </style>
+
+    <!-- Час в сетке выбора времени -->
+    <style name="Widget.Ryadom.Slot" parent="Widget.Ryadom.Button.Outlined">
+        <item name="android:checkable">true</item>
+        <item name="android:minHeight">@dimen/touch_chip</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <item name="android:textColor">@color/slot_text</item>
+        <item name="backgroundTint">@color/slot_bg</item>
+        <item name="strokeColor">@color/slot_stroke</item>
+    </style>
+
+    <!-- Строка меню в профиле -->
+    <style name="Widget.Ryadom.Row" parent="Text.Body">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:drawablePadding">16dp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">64dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="drawableEndCompat">@drawable/ic_next</item>
+        <item name="drawableTint">@color/text_secondary</item>
+    </style>
+
+    <style name="Widget.Ryadom.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@color/surface</item>
+        <item name="backgroundTint">@color/surface</item>
+        <item name="elevation">0dp</item>
+        <item name="itemActiveIndicatorStyle">@null</item>
+        <item name="itemIconTint">@color/nav_item</item>
+        <item name="itemTextColor">@color/nav_item</item>
+        <item name="itemTextAppearanceActive">@style/Text.Nav</item>
+        <item name="itemTextAppearanceInactive">@style/Text.Nav</item>
+        <item name="labelVisibilityMode">labeled</item>
+    </style>
+
+    <style name="Text.Nav" parent="">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Shape.Ryadom.Dialog" parent="ShapeAppearance.Material3.Corner.ExtraLarge">
+        <item name="cornerSize">18dp</item>
     </style>
 </resources>

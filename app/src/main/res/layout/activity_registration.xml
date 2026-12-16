@@ -11,10 +11,6 @@
         style="@style/Widget.Ryadom.Toolbar.Back"
         app:title="@string/reg_title" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/line" />
 
     <ScrollView
         android:layout_width="match_parent"

@@ -30,92 +30,100 @@
             android:text="@string/role_subtitle"
             android:textSize="18sp" />
 
-        <!-- Крупная акцентная карточка: Мне нужна помощь -->
         <LinearLayout
             android:id="@+id/optionHelp"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="32dp"
             android:background="@drawable/bg_role_help"
             android:clickable="true"
             android:focusable="true"
+            android:gravity="center_vertical"
             android:minHeight="116dp"
-            android:orientation="vertical"
-            android:padding="22dp">
+            android:orientation="horizontal"
+            android:padding="@dimen/card_padding">
+
+            <ImageView
+                android:id="@+id/dotHelp"
+                style="@style/Widget.Ryadom.Tile"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:src="@drawable/ic_phone" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <View
-                    android:id="@+id/dotHelp"
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:layout_marginEnd="10dp"
-                    android:background="@drawable/dot"
-                    android:importantForAccessibility="no" />
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/Text.Heading"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/role_help_title"
-                    android:textColor="@color/surface" />
+                    android:text="@string/role_help_title" />
+
+                <TextView
+                    style="@style/Text.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/role_help_desc" />
             </LinearLayout>
 
-            <TextView
-                style="@style/Text.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/role_help_desc"
-                android:textColor="@color/alert_soft" />
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_next" />
         </LinearLayout>
 
-        <!-- Крупная контрастная карточка: Я волонтёр -->
         <LinearLayout
             android:id="@+id/optionVolunteer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="@dimen/card_gap"
             android:background="@drawable/bg_role_volunteer"
             android:clickable="true"
             android:focusable="true"
+            android:gravity="center_vertical"
             android:minHeight="116dp"
-            android:orientation="vertical"
-            android:padding="22dp">
+            android:orientation="horizontal"
+            android:padding="@dimen/card_padding">
+
+            <ImageView
+                android:id="@+id/dotVolunteer"
+                style="@style/Widget.Ryadom.Tile"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:src="@drawable/ic_person" />
 
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <View
-                    android:id="@+id/dotVolunteer"
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:layout_marginEnd="10dp"
-                    android:background="@drawable/dot"
-                    android:importantForAccessibility="no" />
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/Text.Heading"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/role_volunteer_title"
-                    android:textColor="@color/surface" />
+                    android:text="@string/role_volunteer_title" />
+
+                <TextView
+                    style="@style/Text.Secondary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/role_volunteer_desc" />
             </LinearLayout>
 
-            <TextView
-                style="@style/Text.Secondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/role_volunteer_desc"
-                android:textColor="@color/neutral_soft" />
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_next" />
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton

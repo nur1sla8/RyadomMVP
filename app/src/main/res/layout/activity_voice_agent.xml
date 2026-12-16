@@ -11,10 +11,6 @@
         style="@style/Widget.Ryadom.Toolbar.Back"
         app:title="@string/voice_title" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/line" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -54,6 +50,7 @@
                 android:max="100"
                 app:indicatorColor="@color/ok"
                 app:trackColor="@color/neutral_soft"
+                app:trackStopIndicatorSize="0dp"
                 app:trackCornerRadius="5dp"
                 app:trackThickness="10dp" />
 
@@ -67,6 +64,7 @@
                 android:textSize="22sp"
                 app:icon="@drawable/ic_mic"
                 app:iconGravity="textStart"
+                app:iconSize="28dp"
                 app:iconTint="@color/surface" />
 
             <com.google.android.material.button.MaterialButton

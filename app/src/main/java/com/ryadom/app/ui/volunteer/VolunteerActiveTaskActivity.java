@@ -10,7 +10,6 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.ryadom.app.App;
 import com.ryadom.app.R;
@@ -22,6 +21,7 @@ import com.ryadom.app.location.TripService;
 import com.ryadom.app.model.HelpRequest;
 import com.ryadom.app.model.HelpRequest.Status;
 import com.ryadom.app.model.User;
+import com.ryadom.app.ui.StatusDialog;
 import com.ryadom.app.ui.Ui;
 import com.ryadom.app.ui.map.TrackingActivity;
 import com.ryadom.app.util.Geo;
@@ -127,14 +127,14 @@ public class VolunteerActiveTaskActivity extends AppCompatActivity implements He
         boolean awaiting = r.status == Status.AWAITING_CODE;
         boolean done = r.status == Status.COMPLETED;
 
-        Ui.setText(b.status, getString(inProgress ? R.string.vs_in_progress : awaiting ? R.string.vs_awaiting
-                : done ? R.string.vs_completed : R.string.vs_cancelled));
+        Ui.setText(b.status, getString(statusText(r.status)));
         Ui.tintDot(b.statusDot, done ? R.color.text_secondary : awaiting ? R.color.wait : R.color.ok);
         Ui.setText(b.category, getString(Ui.titleOf(r)));
         Ui.setText(b.details, When.details(this, r));
 
         Ui.show(b.personPanel, r.isActive());
         Ui.setText(b.personName, r.requesterName);
+        Ui.setText(b.avatar, Ui.initial(r.requesterName));
         Ui.show(b.needs, !r.requesterNeeds.isEmpty());
         Ui.setText(b.needs, getString(R.string.task_needs, r.requesterNeeds));
         Ui.show(b.address, true);
@@ -165,6 +165,11 @@ public class VolunteerActiveTaskActivity extends AppCompatActivity implements He
         }
     }
 
+    static int statusText(Status s) {
+        return s == Status.IN_PROGRESS ? R.string.vs_in_progress : s == Status.AWAITING_CODE ? R.string.vs_awaiting
+                : s == Status.COMPLETED ? R.string.vs_completed : R.string.vs_cancelled;
+    }
+
     private void confirm() {
         if (busy) return;
         String code = String.valueOf(b.inputCode.getText());
@@ -193,13 +198,12 @@ public class VolunteerActiveTaskActivity extends AppCompatActivity implements He
     }
 
     private void askRelease() {
-        new MaterialAlertDialogBuilder(this)
-                .setMessage(R.string.task_release_question)
-                .setPositiveButton(R.string.task_release_yes, (d, w) -> {
+        StatusDialog.warning(this, R.string.task_release_title, R.string.task_release_question)
+                .primary(R.string.task_release_yes, () -> {
                     setBusy(true);
                     repo.release(requestId, callback()); // экран закроется, когда заявка пропадёт из Snapshot
                 })
-                .setNegativeButton(R.string.task_release_no, null)
+                .secondary(R.string.task_release_no)
                 .show();
     }
 

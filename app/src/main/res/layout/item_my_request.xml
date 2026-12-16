@@ -69,7 +69,7 @@
                 android:letterSpacing="0.2"
                 android:maxLines="1"
                 android:textColor="@color/surface"
-                app:autoSizeMaxTextSize="72sp"
+                app:autoSizeMaxTextSize="68sp"
                 app:autoSizeMinTextSize="36sp"
                 app:autoSizeTextType="uniform" />
             </LinearLayout>

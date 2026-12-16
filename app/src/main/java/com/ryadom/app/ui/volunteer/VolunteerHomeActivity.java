@@ -34,6 +34,7 @@ import com.ryadom.app.model.HelpRequest.Category;
 import com.ryadom.app.model.User;
 import com.ryadom.app.net.Discovery;
 import com.ryadom.app.ui.HomeBar;
+import com.ryadom.app.ui.HomeTabs;
 import com.ryadom.app.ui.Ui;
 import com.ryadom.app.util.Prefs;
 
@@ -51,6 +52,7 @@ public class VolunteerHomeActivity extends AppCompatActivity
 
     private ActivityVolunteerHomeBinding b;
     private ViewVolunteerHeaderBinding header;
+    private HomeTabs tabs;
     private HelpRequestAdapter adapter;
     private Prefs prefs;
     private HelpRepository repo;
@@ -72,6 +74,7 @@ public class VolunteerHomeActivity extends AppCompatActivity
         // Фоновой службы вызовов нет: если экран погаснет, телефон перестанет их получать.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         HomeBar.attach(this, b.toolbar, User.Role.VOLUNTEER);
+        tabs = new HomeTabs(this, b.toolbar, b.tabs, b.list, b.history, b.profile, User.Role.VOLUNTEER);
 
         header = ViewVolunteerHeaderBinding.inflate(getLayoutInflater(), b.list, false);
         adapter = new HelpRequestAdapter(this::take);
@@ -99,6 +102,7 @@ public class VolunteerHomeActivity extends AppCompatActivity
     @Override
     protected void onStart() {
         super.onStart();
+        tabs.refresh();
         // Режим связи могли сменить в настройках: тогда и заявки, и вызовы приходят из другого места.
         repo = App.get().repository();
         IncomingCalls current = App.get().incomingCalls();
@@ -210,6 +214,8 @@ public class VolunteerHomeActivity extends AppCompatActivity
         Ui.setText(header.statHelped, String.valueOf(s.stats.helped));
         showTasks();
         showFeed();
+        tabs.showHistory(s.requests, VolunteerActiveTaskActivity::statusText,
+                r -> startActivity(VolunteerActiveTaskActivity.intent(this, r.id)));
     }
 
     /** «1», «1,5»: без лишних нулей. */

@@ -2,7 +2,7 @@
 <resources>
     <string name="stat_hours">часов</string>
     <string name="stat_points">баллов</string>
-    <string name="stat_helped">выполнено</string>
+    <string name="stat_helped">сделано</string>
     <string name="feed_title">Кому нужна помощь</string>
     <string name="feed_all">Все</string>
     <string name="feed_urgent">Срочно</string>
@@ -21,7 +21,7 @@
     <string name="task_distance">До человека %1$s</string>
     <string name="task_finish">Работа выполнена</string>
     <string name="task_release">Не смогу помочь</string>
-    <string name="task_release_question">Вернуть заявку в общий список? Её сможет взять другой волонтёр.</string>
+    <string name="task_release_question">Она вернётся в общий список, и её сможет взять другой волонтёр.</string>
     <string name="task_release_yes">Вернуть заявку</string>
     <string name="task_release_no">Продолжить помогать</string>
     <string name="task_code_title">Введите код</string>
@@ -38,4 +38,8 @@
     <string name="vs_awaiting">Осталось ввести код</string>
     <string name="vs_completed">Завершена</string>
     <string name="vs_cancelled">Отменена</string>
+    <string name="task_release_title">Отказаться от заявки?</string>
+    <string name="tab_feed">Заявки</string>
+    <string name="tab_mine">Мои</string>
+    <string name="history_empty_volunteer">Здесь появятся заявки, которые вы взяли</string>
 </resources>

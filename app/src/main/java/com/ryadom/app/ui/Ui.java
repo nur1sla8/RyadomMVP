@@ -101,6 +101,28 @@ public final class Ui {
                 ? R.string.urgent_label : categoryLabel(r.category);
     }
 
+    /** Первая буква имени для круга вместо фотографии. */
+    public static String initial(String name) {
+        String n = name == null ? "" : name.trim();
+        return n.isEmpty() ? "?" : n.substring(0, n.offsetByCodePoints(0, 1)).toUpperCase(Locale.ROOT);
+    }
+
+    public static int iconOf(HelpRequest r) {
+        if (r.type == HelpRequest.Type.URGENT && r.category == HelpRequest.Category.OTHER) return R.drawable.ic_phone;
+        switch (r.category) {
+            case GROCERIES:
+                return R.drawable.ic_groceries;
+            case PHARMACY:
+                return R.drawable.ic_pharmacy;
+            case HOUSEHOLD:
+                return R.drawable.ic_household;
+            case ESCORT:
+                return R.drawable.ic_escort;
+            default:
+                return R.drawable.ic_other;
+        }
+    }
+
     /** Название категории для экрана. */
     public static int categoryLabel(HelpRequest.Category category) {
         switch (category) {

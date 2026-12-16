@@ -8,18 +8,9 @@
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="@color/surface"
-        app:navigationContentDescription="@string/back"
-        app:navigationIcon="@drawable/ic_back"
-        app:title="@string/urgent_title"
-        app:titleTextAppearance="@style/Text.Heading" />
+        style="@style/Widget.Ryadom.Toolbar.Back"
+        app:title="@string/urgent_title" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/line" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -76,8 +67,9 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:indeterminate="true"
-                    app:indicatorColor="@color/ink"
+                    app:indicatorColor="@color/accent"
                     app:trackColor="@color/neutral_soft"
+                    app:trackStopIndicatorSize="0dp"
                     app:trackCornerRadius="4dp"
                     app:trackThickness="6dp" />
 
@@ -89,6 +81,7 @@
                     android:visibility="gone"
                     app:indicatorColor="@color/wait"
                     app:trackColor="@color/wait_soft"
+                    app:trackStopIndicatorSize="0dp"
                     app:trackCornerRadius="4dp"
                     app:trackThickness="6dp" />
 
@@ -174,17 +167,12 @@
                 android:showDividers="middle"
                 android:visibility="gone" />
 
-            <!-- Строка текущих координат в аккуратной плашке -->
+            <!-- Откуда взяты координаты -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:background="@drawable/bg_panel"
-                android:orientation="vertical"
-                android:paddingStart="16dp"
-                android:paddingTop="12dp"
-                android:paddingEnd="16dp"
-                android:paddingBottom="12dp">
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/locationLine"

@@ -13,14 +13,11 @@
 
     <LinearLayout
         android:id="@+id/statusPill"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_pill"
-        android:gravity="center_vertical"
+        android:gravity="center"
         android:minHeight="40dp"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="16dp">
+        android:orientation="horizontal">
 
         <View
             android:id="@+id/statusDot"
@@ -40,17 +37,24 @@
             android:textSize="16sp" />
     </LinearLayout>
 
-    <!-- Карточка собеседника и таймера с акцентом -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:background="@drawable/bg_vol_status_online"
-        android:orientation="vertical"
-        android:padding="22dp">
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/avatar"
+            style="@style/Text.Avatar"
+            android:layout_width="104dp"
+            android:layout_height="104dp"
+            android:layout_marginBottom="14dp"
+            android:textSize="40sp" />
 
         <TextView
             android:id="@+id/peerName"
+            android:gravity="center"
             style="@style/Text.Title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -58,6 +62,7 @@
 
         <TextView
             android:id="@+id/peerRole"
+            android:gravity="center"
             style="@style/Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -66,30 +71,27 @@
 
         <TextView
             android:id="@+id/distance"
+            android:gravity="center"
             style="@style/Text.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:textColor="@color/text_secondary" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="18dp"
-            android:background="@color/line" />
-
         <TextView
             android:id="@+id/timer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:fontFamily="sans-serif-light"
+            android:layout_marginTop="20dp"
+            android:fontFamily="sans-serif"
             android:textColor="@color/text"
-            android:textSize="50sp" />
+            android:fontFeatureSettings="tnum"
+            android:textSize="46sp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/peerMuted"
+        android:gravity="center"
         style="@style/Text.Body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -100,6 +102,7 @@
 
     <TextView
         android:id="@+id/endedText"
+        android:gravity="center"
         style="@style/Text.Heading"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

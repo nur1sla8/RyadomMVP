@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -308,9 +307,7 @@ public class VoiceAgentActivity extends AppCompatActivity implements Recognition
             App.get().repository().create(draft, new HelpRepository.Callback<HelpRequest>() {
                 @Override
                 public void onSuccess(HelpRequest r) {
-                    Toast.makeText(getApplicationContext(), R.string.plan_sent,
-                            Toast.LENGTH_LONG).show();
-                    finish();
+                    CreateScheduledRequestActivity.showSent(VoiceAgentActivity.this, r);
                 }
 
                 @Override

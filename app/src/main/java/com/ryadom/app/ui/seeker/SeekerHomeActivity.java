@@ -10,7 +10,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.ryadom.app.App;
 import com.ryadom.app.R;
@@ -26,6 +25,8 @@ import com.ryadom.app.model.User;
 import com.ryadom.app.ui.CallActivity;
 import com.ryadom.app.ui.HoldToCallButton;
 import com.ryadom.app.ui.HomeBar;
+import com.ryadom.app.ui.HomeTabs;
+import com.ryadom.app.ui.StatusDialog;
 import com.ryadom.app.ui.Ui;
 import com.ryadom.app.ui.map.TrackingActivity;
 import com.ryadom.app.util.Haptics;
@@ -40,6 +41,7 @@ import java.util.Map;
 public class SeekerHomeActivity extends AppCompatActivity implements HelpRepository.Listener {
 
     private ActivitySeekerHomeBinding b;
+    private HomeTabs tabs;
     private HelpRepository repo;
     /** Карточки живут между обновлениями, иначе раз в секунду сбивались бы нажатия и фокус TalkBack. */
     private final Map<String, ItemMyRequestBinding> cards = new HashMap<>();
@@ -55,6 +57,7 @@ public class SeekerHomeActivity extends AppCompatActivity implements HelpReposit
         b = ActivitySeekerHomeBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
         HomeBar.attach(this, b.toolbar, User.Role.REQUESTER);
+        tabs = new HomeTabs(this, b.toolbar, b.tabs, b.home, b.history, b.profile, User.Role.REQUESTER);
 
         b.holdButton.setListener(new HoldToCallButton.Listener() {
             @Override
@@ -83,6 +86,7 @@ public class SeekerHomeActivity extends AppCompatActivity implements HelpReposit
     @Override
     protected void onStart() {
         super.onStart();
+        tabs.refresh();
         repo = App.get().repository(); // режим связи могли сменить в настройках
         repo.connect(User.Role.REQUESTER);
         repo.addListener(this);
@@ -134,6 +138,7 @@ public class SeekerHomeActivity extends AppCompatActivity implements HelpReposit
         }
         Ui.show(b.requestsLabel, !ids.isEmpty());
         for (HelpRequest r : visible) bind(cards.get(r.id), r);
+        tabs.showHistory(s.requests, SeekerHomeActivity::statusText, r -> tabs.openHome());
     }
 
     private void bind(ItemMyRequestBinding c, HelpRequest r) {
@@ -145,6 +150,7 @@ public class SeekerHomeActivity extends AppCompatActivity implements HelpReposit
         boolean codeVisible = r.status == Status.AWAITING_CODE && !r.code.isEmpty();
         if (codeVisible && c.codeBox.getVisibility() != View.VISIBLE) {
             Haptics.confirm(this);
+            tabs.openHome(); // код нужен прямо сейчас, какая бы вкладка ни была открыта
             c.codeBox.post(() -> c.codeBox.requestRectangleOnScreen(
                     new Rect(0, 0, c.codeBox.getWidth(), c.codeBox.getHeight()), false));
         }
@@ -172,10 +178,10 @@ public class SeekerHomeActivity extends AppCompatActivity implements HelpReposit
     }
 
     private void askCancel(HelpRequest r) {
-        new MaterialAlertDialogBuilder(this)
-                .setMessage(r.isActive() ? R.string.cancel_question_active : R.string.cancel_question)
-                .setPositiveButton(R.string.cancel_yes, (d, w) -> repo.cancel(r.id, result()))
-                .setNegativeButton(R.string.cancel_no, null)
+        StatusDialog.warning(this, R.string.cancel_title,
+                        r.isActive() ? R.string.cancel_question_active : R.string.cancel_question)
+                .primary(R.string.cancel_yes, () -> repo.cancel(r.id, result()))
+                .secondary(R.string.cancel_no)
                 .show();
     }
 

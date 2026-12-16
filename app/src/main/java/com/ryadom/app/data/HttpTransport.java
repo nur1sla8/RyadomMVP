@@ -43,7 +43,7 @@ final class HttpTransport implements Transport {
                 return new Response(code, new JSONObject(read(in)));
             }
         } catch (JSONException e) {
-            throw new IOException("По этому адресу отвечает не сервер «Рядом»", e);
+            throw new IOException("По этому адресу отвечает не сервер Janynda", e);
         } finally {
             c.disconnect();
         }

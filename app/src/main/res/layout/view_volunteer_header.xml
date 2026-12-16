@@ -152,28 +152,32 @@
                     style="@style/Widget.Ryadom.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/cat_groceries" />
+                    android:text="@string/cat_groceries"
+                    app:chipIcon="@drawable/ic_groceries" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/filterPharmacy"
                     style="@style/Widget.Ryadom.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/cat_pharmacy" />
+                    android:text="@string/cat_pharmacy"
+                    app:chipIcon="@drawable/ic_pharmacy" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/filterHousehold"
                     style="@style/Widget.Ryadom.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/cat_household" />
+                    android:text="@string/cat_household"
+                    app:chipIcon="@drawable/ic_household" />
 
                 <com.google.android.material.chip.Chip
                     android:id="@+id/filterEscort"
                     style="@style/Widget.Ryadom.Chip"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/cat_escort" />
+                    android:text="@string/cat_escort"
+                    app:chipIcon="@drawable/ic_escort" />
             </com.google.android.material.chip.ChipGroup>
 
     <TextView

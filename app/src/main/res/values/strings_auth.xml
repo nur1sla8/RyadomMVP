@@ -9,7 +9,7 @@
     <string name="reg_first_name">Имя</string>
     <string name="reg_last_name">Фамилия</string>
     <string name="reg_phone">Телефон</string>
-    <string name="reg_phone_hint">Например, +7 700 123 45 67</string>
+    <string name="reg_phone_hint">Например, +996 700 123 456</string>
     <string name="reg_address">Адрес</string>
     <string name="reg_address_hint">Улица, дом, квартира, подъезд, код домофона</string>
     <string name="reg_needs_title">Что важно знать волонтёру</string>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_side">20dp</dimen>
+    <dimen name="section_gap">28dp</dimen>
+    <dimen name="card_padding">18dp</dimen>
+    <dimen name="card_gap">12dp</dimen>
+    <dimen name="radius_card">14dp</dimen>
+    <dimen name="radius_control">12dp</dimen>
+    <dimen name="touch_button">60dp</dimen>
+    <dimen name="touch_chip">52dp</dimen>
+</resources>

@@ -36,6 +36,7 @@ public class HoldToCallButton extends View {
     private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint progressPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final float textSize;
     private final RectF arcRect = new RectF();
 
     private final int colorFill;
@@ -76,7 +77,7 @@ public class HoldToCallButton extends View {
 
         textPaint.setColor(ContextCompat.getColor(context, R.color.surface));
         textPaint.setTextAlign(Paint.Align.CENTER);
-        textPaint.setTextSize(26 * scaled);
+        textSize = 26 * scaled;
         textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
 
         line1 = context.getString(R.string.hold_line1);
@@ -97,6 +98,14 @@ public class HoldToCallButton extends View {
         invalidate();
     }
 
+    /** При крупном системном шрифте подпись не должна выходить за круг. */
+    private void fitText() {
+        textPaint.setTextSize(textSize);
+        float widest = Math.max(textPaint.measureText(line1), textPaint.measureText(line2));
+        float room = Math.min(getWidth(), getHeight()) * 0.66f;
+        if (widest > room) textPaint.setTextSize(textSize * room / widest);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         float cx = getWidth() / 2f;
@@ -113,6 +122,7 @@ public class HoldToCallButton extends View {
         fillPaint.setColor(!isEnabled() ? colorDisabled : (pressed ? colorPressed : colorFill));
         canvas.drawCircle(cx, cy, inner, fillPaint);
 
+        fitText();
         Paint.FontMetrics fm = textPaint.getFontMetrics();
         float lineH = fm.descent - fm.ascent;
         canvas.drawText(line1, cx, cy - lineH * 0.1f, textPaint);

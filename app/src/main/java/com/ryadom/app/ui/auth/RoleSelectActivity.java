@@ -9,7 +9,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.ryadom.app.R;
 import com.ryadom.app.databinding.ActivityRoleSelectBinding;
 import com.ryadom.app.model.User;
-import com.ryadom.app.ui.Ui;
 import com.ryadom.app.ui.seeker.SeekerHomeActivity;
 import com.ryadom.app.ui.settings.ConnectionSettingsActivity;
 import com.ryadom.app.ui.volunteer.VolunteerHomeActivity;
@@ -45,8 +44,6 @@ public class RoleSelectActivity extends AppCompatActivity {
         }
         b = ActivityRoleSelectBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
-        Ui.tintDot(b.dotHelp, R.color.surface);
-        Ui.tintDot(b.dotVolunteer, R.color.surface);
         b.optionHelp.setOnClickListener(v -> choose(User.Role.REQUESTER));
         b.optionVolunteer.setOnClickListener(v -> choose(User.Role.VOLUNTEER));
         b.btnSettings.setOnClickListener(v -> startActivity(new Intent(this, ConnectionSettingsActivity.class)));

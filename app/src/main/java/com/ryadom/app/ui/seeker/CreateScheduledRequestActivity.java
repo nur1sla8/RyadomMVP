@@ -2,13 +2,17 @@ package com.ryadom.app.ui.seeker;
 
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
+import android.graphics.Rect;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
+import android.widget.GridLayout;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.button.MaterialButton;
 import com.ryadom.app.App;
 import com.ryadom.app.R;
 import com.ryadom.app.data.HelpRepository;
@@ -19,15 +23,25 @@ import com.ryadom.app.location.LocationProvider;
 import com.ryadom.app.model.HelpRequest;
 import com.ryadom.app.model.HelpRequest.Category;
 import com.ryadom.app.model.User;
+import com.ryadom.app.ui.StatusDialog;
 import com.ryadom.app.ui.Ui;
 import com.ryadom.app.util.When;
 
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 
 /** Плановая заявка: категория, дата и время, описание. Попадает в ленту волонтёров со статусом OPEN. */
 public class CreateScheduledRequestActivity extends AppCompatActivity {
 
     static final int DURATION_MIN = 60;
+
+    /** Часы в сетке; любое другое время — через «Другое время». */
+    private static final int FIRST_HOUR = 8;
+    private static final int LAST_HOUR = 19;
 
     private static final String EXTRA_CATEGORY = "category";
     private static final String EXTRA_WHEN = "when";
@@ -38,6 +52,9 @@ public class CreateScheduledRequestActivity extends AppCompatActivity {
     private ActivityCreateRequestBinding b;
     /** Полночь выбранного дня; 0 — не выбран. */
     private long date;
+    /** Любой день месяца, открытого в календаре. */
+    private long month;
+    private final List<MaterialButton> slots = new ArrayList<>();
     /** Минуты от полуночи; -1 — не выбрано. */
     private int time = -1;
     /** Черновик одной отправки: повтор после обрыва связи не создаст вторую заявку. */
@@ -70,7 +87,57 @@ public class CreateScheduledRequestActivity extends AppCompatActivity {
         b.btnTime.setOnClickListener(v -> pickTime());
         b.btnSend.setOnClickListener(v -> send());
         b.chips.setOnCheckedStateChangeListener((g, ids) -> Ui.show(b.categoryError, false));
+        month = date > 0 ? date : midnight(Calendar.getInstance());
+        b.month.setOnPick(day -> {
+            date = day;
+            showWhen();
+        });
+        b.btnPrevMonth.setOnClickListener(v -> moveMonth(-1));
+        b.btnNextMonth.setOnClickListener(v -> moveMonth(1));
+        addSlots();
         showWhen();
+    }
+
+    private void addSlots() {
+        int gap = Math.round(4 * getResources().getDisplayMetrics().density);
+        for (int hour = FIRST_HOUR; hour <= LAST_HOUR; hour++) {
+            int minutes = hour * 60;
+            MaterialButton slot = (MaterialButton) getLayoutInflater().inflate(R.layout.view_time_slot, b.slots, false);
+            slot.setText(String.format(Locale.ROOT, "%02d:00", hour));
+            slot.setTag(minutes);
+            slot.setOnClickListener(v -> {
+                time = minutes;
+                showWhen();
+            });
+            GridLayout.LayoutParams p = new GridLayout.LayoutParams(
+                    GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f));
+            p.width = 0;
+            p.setMargins(gap, gap, gap, gap);
+            b.slots.addView(slot, p);
+            slots.add(slot);
+        }
+    }
+
+    private void moveMonth(int step) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(month);
+        c.set(Calendar.DAY_OF_MONTH, 1);
+        c.add(Calendar.MONTH, step);
+        month = c.getTimeInMillis();
+        showWhen();
+    }
+
+    /** Последний день, на который можно оставить заявку. */
+    private static long maxDate() {
+        Calendar max = Calendar.getInstance();
+        max.add(Calendar.YEAR, 1);
+        return midnight(max);
+    }
+
+    private static int monthIndex(long ms) {
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(ms);
+        return c.get(Calendar.YEAR) * 12 + c.get(Calendar.MONTH);
     }
 
     private void prefill(Intent i) {
@@ -100,28 +167,48 @@ public class CreateScheduledRequestActivity extends AppCompatActivity {
             Calendar picked = Calendar.getInstance();
             picked.set(y, m, d);
             date = midnight(picked);
+            month = date;
             showWhen();
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
         dialog.getDatePicker().setMinDate(midnight(Calendar.getInstance()));
-        Calendar max = Calendar.getInstance();
-        max.add(Calendar.YEAR, 1);
-        dialog.getDatePicker().setMaxDate(max.getTimeInMillis());
+        dialog.getDatePicker().setMaxDate(maxDate());
         dialog.show();
     }
 
     private void pickTime() {
         int start = time >= 0 ? time : (Calendar.getInstance().get(Calendar.HOUR_OF_DAY) + 1) % 24 * 60;
-        new TimePickerDialog(this, (view, h, m) -> {
+        TimePickerDialog dialog = new TimePickerDialog(this, (view, h, m) -> {
             time = h * 60 + m;
             showWhen();
-        }, start / 60, start % 60, true).show();
+        }, start / 60, start % 60, true);
+        dialog.setOnDismissListener(d -> showWhen()); // вернуть вид кнопки, если передумали
+        dialog.show();
     }
 
     private void showWhen() {
-        b.btnDate.setText(date == 0 ? getString(R.string.plan_pick_date)
-                : getString(R.string.plan_date, When.day(this, date)));
-        b.btnTime.setText(time < 0 ? getString(R.string.plan_pick_time)
-                : getString(R.string.plan_time, When.time(at(midnight(Calendar.getInstance()), time))));
+        long today = midnight(Calendar.getInstance());
+        String name = new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(new Date(month));
+        b.btnDate.setText(name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1));
+        b.btnDate.setContentDescription(getString(R.string.plan_date_cd, name));
+        b.btnPrevMonth.setEnabled(monthIndex(month) > monthIndex(today));
+        b.btnPrevMonth.setAlpha(b.btnPrevMonth.isEnabled() ? 1f : 0.3f);
+        b.btnNextMonth.setEnabled(monthIndex(month) < monthIndex(maxDate()));
+        b.btnNextMonth.setAlpha(b.btnNextMonth.isEnabled() ? 1f : 0.3f);
+        b.month.show(month, date, today, maxDate());
+
+        boolean inGrid = false;
+        for (MaterialButton slot : slots) {
+            int minutes = (int) slot.getTag();
+            slot.setChecked(minutes == time);
+            slot.setEnabled(date == 0 || at(date, minutes) > System.currentTimeMillis());
+            inGrid |= minutes == time;
+        }
+        boolean custom = time >= 0 && !inGrid;
+        b.btnTime.setChecked(custom);
+        b.btnTime.setText(custom ? getString(R.string.plan_time, When.time(at(today, time)))
+                : getString(R.string.plan_pick_time));
+        Ui.show(b.whenSummary, date > 0 && time >= 0);
+        if (date > 0 && time >= 0) Ui.setText(b.whenSummary, When.format(this, scheduledAt()));
         boolean past = date > 0 && time >= 0 && scheduledAt() <= System.currentTimeMillis();
         b.timeError.setText(R.string.plan_err_past);
         Ui.show(b.timeError, past);
@@ -158,7 +245,12 @@ public class CreateScheduledRequestActivity extends AppCompatActivity {
             b.timeError.setText(R.string.plan_err_when);
             Ui.show(b.timeError, true);
         }
-        if (category == null || whenMissing || scheduledAt() <= System.currentTimeMillis()) return;
+        if (category == null || whenMissing || scheduledAt() <= System.currentTimeMillis()) {
+            // Форма длиннее экрана: без прокрутки ошибку наверху не видно.
+            View error = category == null ? b.chips : b.timeError;
+            error.post(() -> error.requestRectangleOnScreen(new Rect(0, 0, error.getWidth(), error.getHeight())));
+            return;
+        }
 
         b.btnSend.setEnabled(false);
         Ui.show(b.sendError, false);
@@ -173,8 +265,7 @@ public class CreateScheduledRequestActivity extends AppCompatActivity {
             App.get().repository().create(draft, new HelpRepository.Callback<HelpRequest>() {
                 @Override
                 public void onSuccess(HelpRequest r) {
-                    Toast.makeText(getApplicationContext(), R.string.plan_sent, Toast.LENGTH_LONG).show();
-                    finish();
+                    showSent(CreateScheduledRequestActivity.this, r);
                 }
 
                 @Override
@@ -186,6 +277,21 @@ public class CreateScheduledRequestActivity extends AppCompatActivity {
                 }
             });
         });
+    }
+
+    /** Заявка принята. Если экран уже закрыли, хватит короткого сообщения. */
+    static void showSent(AppCompatActivity activity, HelpRequest r) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            Toast.makeText(activity.getApplicationContext(), R.string.plan_sent, Toast.LENGTH_LONG).show();
+            return;
+        }
+        StatusDialog.success(activity, R.string.plan_sent, R.string.plan_sent_desc)
+                .row(R.string.what_needed, activity.getString(Ui.categoryLabel(r.category)))
+                .row(R.string.plan_when, When.format(activity, r.scheduledAt))
+                .primary(R.string.plan_done, () -> {
+                })
+                .onClose(activity::finish)
+                .show();
     }
 
     private static Category categoryOf(int chip) {

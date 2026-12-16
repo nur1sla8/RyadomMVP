@@ -145,7 +145,7 @@ public class TrackingActivity extends AppCompatActivity implements HelpRepositor
         boolean both = !Double.isNaN(r.volunteerLat) && !Double.isNaN(r.requesterLat);
         b.distance.setText(both ? Geo.formatDistance(r.distanceM) : getString(R.string.map_wait));
         String names = getString(R.string.map_requester, r.requesterName)
-                + "\n" + getString(R.string.map_volunteer, r.volunteerName) + "\n";
+                + (r.volunteerName.isEmpty() ? "" : "\n" + getString(R.string.map_volunteer, r.volunteerName)) + "\n";
         if (r.peerSilentMs > SILENT_MS) {
             names += getString(R.string.map_silent, r.peerSilentMs / 1000);
         } else {

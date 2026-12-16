@@ -11,10 +11,6 @@
         style="@style/Widget.Ryadom.Toolbar.Back"
         app:title="@string/task_title" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/line" />
 
     <ScrollView
         android:layout_width="match_parent"
@@ -69,12 +65,27 @@
                 android:id="@+id/personPanel"
                 style="@style/Widget.Ryadom.Panel">
 
-            <TextView
-                android:id="@+id/personName"
-                style="@style/Text.Heading"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="0dp" />
+                android:layout_marginBottom="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/avatar"
+                    style="@style/Text.Avatar"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_marginEnd="14dp" />
+
+                <TextView
+                    android:id="@+id/personName"
+                    style="@style/Text.Heading"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1" />
+            </LinearLayout>
 
             <TextView
                 android:id="@+id/needs"
@@ -198,18 +209,31 @@
             <LinearLayout
                 android:id="@+id/donePanel"
                 style="@style/Widget.Ryadom.Panel"
-                android:background="@drawable/bg_vol_status_online"
+                android:gravity="center_horizontal"
                 android:visibility="gone">
+
+            <ImageView
+                android:layout_width="72dp"
+                android:layout_height="72dp"
+                android:layout_marginBottom="14dp"
+                android:background="@drawable/bg_avatar"
+                android:backgroundTint="@color/ok_soft"
+                android:importantForAccessibility="no"
+                android:padding="16dp"
+                android:src="@drawable/ic_check"
+                app:tint="@color/ok" />
 
             <TextView
                 style="@style/Text.Heading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="0dp"
+                android:gravity="center"
                 android:text="@string/task_done_title" />
 
             <TextView
                 android:id="@+id/credit"
+                android:gravity="center"
                 style="@style/Text.Title"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -217,6 +241,7 @@
 
             <TextView
                 android:id="@+id/total"
+                android:gravity="center"
                 style="@style/Text.Body"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
