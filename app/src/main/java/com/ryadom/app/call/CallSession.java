@@ -6,14 +6,17 @@ import android.util.Log;
 import com.ryadom.app.App;
 import com.ryadom.app.Config;
 import com.ryadom.app.audio.AudioLink;
+import com.ryadom.app.model.HelpRequest;
 import com.ryadom.app.net.CallConnection;
 import com.ryadom.app.net.Protocol;
+import com.ryadom.app.ui.Ui;
 
 import org.json.JSONObject;
 
 import java.io.IOException;
 import java.net.DatagramSocket;
 import java.net.InetAddress;
+import java.util.function.Consumer;
 
 /**
  * Единственный активный звонок приложения (синглтон в {@link App}).
@@ -52,6 +55,8 @@ public final class CallSession {
 
     private CallConnection connection;
     private AudioLink audio;
+    private String requestId;
+    private Consumer<EndReason> endHook;
     private Listener listener;
 
     public CallSession(Context ctx) {
@@ -102,11 +107,50 @@ public final class CallSession {
         notifyChanged();
     }
 
-    /** Звонок симулированному волонтёру: интерфейс как настоящий, голос не передаётся. */
-    public synchronized void startDemo(String peerName, double distanceM, String helpType) {
-        reset(peerName, distanceM, helpType, true, true);
+    /**
+     * Звонок через сервер. Вызывать из фонового потока.
+     *
+     * @param server  null — режим без сервера: экран звонка работает, голоса нет
+     * @param onEnded вызывается один раз при любом завершении
+     */
+    public synchronized void startRelay(HelpRequest r, InetAddress server, boolean isCaller,
+                                        Consumer<EndReason> onEnded) throws IOException {
+        if (state == State.ACTIVE) throw new IOException("Уже идёт другой звонок");
+        String help = r.description.isEmpty() ? ctx.getString(Ui.categoryLabel(r.category)) : r.description;
+        reset(isCaller ? r.volunteerName : r.requesterName, r.distanceM, help, server == null, isCaller);
+        requestId = r.id;
+        if (server != null) {
+            AudioLink link = new AudioLink(ctx, new DatagramSocket(), server, r.audioPort, parseHex(r.audioKey),
+                    message -> end(EndReason.AUDIO_ERROR, message),
+                    on -> {
+                        peerMuted = on;
+                        notifyChanged();
+                    });
+            try {
+                link.start();
+            } catch (IOException | RuntimeException e) {
+                link.stop();
+                throw e;
+            }
+            audio = link;
+        }
+        endHook = onEnded;
         state = State.ACTIVE;
         notifyChanged();
+    }
+
+    /** Сервер сообщил, что разговор по этой заявке окончен. */
+    public void endByPeer(String endedRequestId, EndReason reason) {
+        synchronized (this) {
+            if (!endedRequestId.equals(requestId)) return;
+        }
+        end(reason, null);
+    }
+
+    private static byte[] parseHex(String hex) {
+        byte[] out = new byte[hex.length() / 2];
+        for (int i = 0; i < out.length; i++) out[i] = (byte) Integer.parseInt(hex.substring(2 * i, 2 * i + 2), 16);
+        return out;
     }
 
     private void reset(String peerName, double distanceM, String helpType, boolean demo, boolean isCaller) {
@@ -123,6 +167,8 @@ public final class CallSession {
         this.endMessage = null;
         this.connection = null;
         this.audio = null;
+        this.requestId = null;
+        this.endHook = null;
     }
 
     /** Пользователь нажал «Завершить». Можно из UI-потока. */
@@ -133,6 +179,7 @@ public final class CallSession {
     private void end(EndReason reason, String message) {
         final CallConnection conn;
         final AudioLink link;
+        final Consumer<EndReason> hook;
         synchronized (this) {
             if (state != State.ACTIVE) return;
             state = State.ENDED;
@@ -140,6 +187,8 @@ public final class CallSession {
             endMessage = message;
             conn = connection;
             link = audio;
+            hook = endHook;
+            endHook = null;
             connection = null;
             audio = null;
         }
@@ -155,6 +204,7 @@ public final class CallSession {
             // Остановка аудио ждёт потоки — не делаем это в UI-потоке.
             new Thread(link::stop, "audio-stop").start();
         }
+        if (hook != null) hook.accept(reason);
         notifyChanged();
     }
 
@@ -222,6 +272,11 @@ public final class CallSession {
 
     public synchronized String peerName() {
         return peerName;
+    }
+
+    /** Заявка, по которой идёт звонок; null при прямом соединении. */
+    public synchronized String requestId() {
+        return requestId;
     }
 
     public synchronized String helpType() {

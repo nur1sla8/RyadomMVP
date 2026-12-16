@@ -7,10 +7,10 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
+import android.os.SystemClock;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
-import android.view.animation.LinearInterpolator;
 
 import androidx.core.content.ContextCompat;
 
@@ -48,6 +48,7 @@ public class HoldToCallButton extends View {
     private float progress;
     private boolean pressed;
     private boolean triggered;
+    private long pressedAt;
     private ValueAnimator animator;
     private Listener listener;
 
@@ -142,7 +143,10 @@ public class HoldToCallButton extends View {
     @Override
     public boolean performClick() {
         super.performClick();
-        if (isEnabled()) fire();
+        if (isEnabled()) {
+            triggered = false; // иначе второй вызов с TalkBack не сработал бы
+            fire();
+        }
         return true;
     }
 
@@ -151,19 +155,27 @@ public class HoldToCallButton extends View {
         pressed = true;
         Haptics.tick(getContext());
         if (animator != null) animator.cancel();
-        animator = ValueAnimator.ofFloat(progress, 1f);
-        animator.setDuration((long) (Config.HOLD_TO_CALL_MS * (1f - progress)));
-        animator.setInterpolator(new LinearInterpolator());
-        animator.addUpdateListener(a -> {
-            progress = (float) a.getAnimatedValue();
-            invalidate();
-            if (progress >= 1f && !triggered) {
-                fire();
-            }
-        });
-        animator.start();
+        progress = 0;
+        pressedAt = SystemClock.uptimeMillis();
+        removeCallbacks(holdStep);
+        postOnAnimation(holdStep);
         invalidate();
     }
+
+    /**
+     * Отсчёт по часам, а не через ValueAnimator: при включённой настройке «Удалить анимации»
+     * аниматор завершается мгновенно, и вызов уходил бы от случайного касания.
+     */
+    private final Runnable holdStep = new Runnable() {
+        @Override
+        public void run() {
+            if (!pressed) return;
+            progress = Math.min(1f, (SystemClock.uptimeMillis() - pressedAt) / (float) Config.HOLD_TO_CALL_MS);
+            invalidate();
+            if (progress >= 1f) fire();
+            else postOnAnimation(this);
+        }
+    };
 
     private void cancelHold(boolean showHint) {
         if (!pressed) return;
@@ -209,6 +221,7 @@ public class HoldToCallButton extends View {
 
     @Override
     protected void onDetachedFromWindow() {
+        pressed = false;
         if (animator != null) animator.cancel();
         super.onDetachedFromWindow();
     }

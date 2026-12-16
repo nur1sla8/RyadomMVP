@@ -6,6 +6,8 @@ import android.util.Log;
 
 import com.ryadom.app.App;
 import com.ryadom.app.Config;
+import com.ryadom.app.call.IncomingCall;
+import com.ryadom.app.call.IncomingCalls;
 import com.ryadom.app.model.GeoPoint;
 import com.ryadom.app.util.Geo;
 
@@ -25,39 +27,21 @@ import java.util.function.Consumer;
 
 /**
  * Сторона волонтёра «на линии»: отвечает на UDP-поиск и принимает TCP-вызовы.
- * Живёт в {@link App}; включается/выключается переключателем на экране волонтёра.
+ * Прямой режим без сервера. Живёт в {@link App}; включается/выключается переключателем на экране волонтёра.
  */
-public final class VolunteerServer {
+public final class VolunteerServer implements IncomingCalls {
 
     private static final String TAG = "VolunteerServer";
 
-    public interface Listener {
-        /** Все колбэки — в главном потоке. */
-        void onIncoming(IncomingCall call);
-
-        void onIncomingCancelled(IncomingCall call);
-
-        void onAccepted(IncomingCall call);
-
-        void onError(String message);
-    }
-
-    /** Входящий вызов, ожидающий решения волонтёра. */
-    public static final class IncomingCall {
-        public final String callerName;
-        public final String helpType;
-        public final double distanceM;
-        public final long receivedAtMs;
+    /** Вызов по прямому соединению. */
+    private static final class LanCall extends IncomingCall {
         final CallConnection connection;
         final int callerAudioPort;
 
-        IncomingCall(String callerName, String helpType, double distanceM, CallConnection connection, int callerAudioPort) {
-            this.callerName = callerName;
-            this.helpType = helpType;
-            this.distanceM = distanceM;
+        LanCall(String callerName, String helpType, double distanceM, CallConnection connection, int callerAudioPort) {
+            super(callerName, helpType, "", distanceM, false, System.currentTimeMillis());
             this.connection = connection;
             this.callerAudioPort = callerAudioPort;
-            this.receivedAtMs = System.currentTimeMillis();
         }
     }
 
@@ -70,7 +54,7 @@ public final class VolunteerServer {
     private volatile String myId = "";
     private volatile String myName = "";
     private volatile GeoPoint myLocation;
-    private volatile IncomingCall pending;
+    private volatile LanCall pending;
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
 
     public VolunteerServer(Context ctx) {
@@ -78,10 +62,12 @@ public final class VolunteerServer {
     }
 
     /** Слушают и экран волонтёра, и экран входящего вызова. */
+    @Override
     public void addListener(Listener l) {
         if (!listeners.contains(l)) listeners.add(l);
     }
 
+    @Override
     public void removeListener(Listener l) {
         listeners.remove(l);
     }
@@ -92,16 +78,14 @@ public final class VolunteerServer {
         });
     }
 
+    @Override
     public boolean isRunning() {
         return running;
     }
 
+    @Override
     public IncomingCall pending() {
         return pending;
-    }
-
-    public void updateLocation(GeoPoint location) {
-        this.myLocation = location;
     }
 
     private boolean isBusy() {
@@ -109,6 +93,7 @@ public final class VolunteerServer {
     }
 
     /** Выйти на линию. Привязка портов — в фоне; ошибка придёт в onError. */
+    @Override
     public synchronized void start(String id, String name, GeoPoint location) {
         if (running) return;
         myId = id;
@@ -121,11 +106,12 @@ public final class VolunteerServer {
     }
 
     /** Уйти с линии. Ожидающий вызов отклоняется. */
+    @Override
     public synchronized void stop() {
         running = false;
         closeQuietly(serverSocket);
         if (discoverySocket != null) discoverySocket.close();
-        IncomingCall p = pending;
+        LanCall p = pending;
         pending = null;
         if (p != null) p.connection.closeAfterSend(Protocol.msg(Protocol.T_DECLINE));
         releaseMulticastLock();
@@ -173,7 +159,7 @@ public final class VolunteerServer {
 
     private void handleConnection(Socket s) {
         CallConnection conn;
-        IncomingCall created;
+        LanCall created;
         try {
             conn = new CallConnection(s);
             JSONObject first = conn.readBlocking(5000);
@@ -189,7 +175,7 @@ public final class VolunteerServer {
                 GeoPoint loc = myLocation;
                 double dist = Geo.distanceM(loc.lat, loc.lon,
                         first.optDouble("lat", loc.lat), first.optDouble("lon", loc.lon));
-                created = new IncomingCall(
+                created = new LanCall(
                         first.optString("name", "Пользователь"),
                         first.optString("help", ""),
                         dist,
@@ -203,7 +189,7 @@ public final class VolunteerServer {
             return;
         }
 
-        final IncomingCall call = created;
+        final LanCall call = created;
         conn.startReader(new CallConnection.Listener() {
             @Override
             public void onMessage(JSONObject m) {
@@ -218,7 +204,7 @@ public final class VolunteerServer {
         dispatch(l -> l.onIncoming(call));
     }
 
-    private void cancelPending(IncomingCall call) {
+    private void cancelPending(LanCall call) {
         synchronized (this) {
             if (pending != call) return;
             pending = null;
@@ -228,9 +214,12 @@ public final class VolunteerServer {
     }
 
     /** «Принять». Звонок запускается в фоне, итог — onAccepted или onError. */
-    public void accept(IncomingCall call) {
+    @Override
+    public void accept(IncomingCall accepted) {
+        final LanCall call;
         synchronized (this) {
-            if (pending != call) return;
+            if (pending == null || pending != accepted) return;
+            call = pending;
             pending = null;
         }
         new Thread(() -> {
@@ -252,9 +241,12 @@ public final class VolunteerServer {
     }
 
     /** «Отклонить» или локальный таймаут. */
-    public void decline(IncomingCall call) {
+    @Override
+    public void decline(IncomingCall declined) {
+        final LanCall call;
         synchronized (this) {
-            if (pending != call) return;
+            if (pending == null || pending != declined) return;
+            call = pending;
             pending = null;
         }
         call.connection.closeAfterSend(Protocol.msg(Protocol.T_DECLINE));

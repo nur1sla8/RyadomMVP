@@ -21,16 +21,14 @@ import java.net.SocketTimeoutException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Каскадный вызов: найти волонтёров → отсортировать по расстоянию → звонить по очереди,
+ * Каскадный вызов без сервера, напрямую по Wi-Fi (через сервер — {@link RepositoryCascade}): найти волонтёров → отсортировать по расстоянию → звонить по очереди,
  * пока кто-то не примет. Не ответил за {@link Config#RING_TIMEOUT_MS} / отклонил / недоступен → следующий.
  * Один экземпляр = одна попытка вызова. Колбэки — в главном потоке.
  */
-public final class Dispatcher {
+public final class Dispatcher implements CallCascade {
 
     private static final String TAG = "Dispatcher";
 
@@ -53,7 +51,6 @@ public final class Dispatcher {
     }
 
     private final AtomicBoolean cancelled = new AtomicBoolean(false);
-    private final CountDownLatch cancelLatch = new CountDownLatch(1);
     private final Listener listener;
     private volatile CallConnection currentConnection;
     private volatile Socket currentSocket;
@@ -62,15 +59,14 @@ public final class Dispatcher {
         this.listener = listener;
     }
 
-    public void start(GeoPoint me, String myName, String myId, String helpType,
-                      boolean withDemoVolunteers, String manualIp) {
-        new Thread(() -> run(me, myName, myId, helpType, withDemoVolunteers, manualIp), "dispatcher").start();
+    public void start(GeoPoint me, String myName, String myId, String helpType, String manualIp) {
+        new Thread(() -> run(me, myName, myId, helpType, manualIp), "dispatcher").start();
     }
 
     /** Отменить вызов: текущему волонтёру уходит cancel, каскад останавливается. */
+    @Override
     public void cancel() {
         if (cancelled.getAndSet(true)) return;
-        cancelLatch.countDown();
         CallConnection c = currentConnection;
         Socket s = currentSocket;
         if (c != null) {
@@ -85,12 +81,10 @@ public final class Dispatcher {
         }
     }
 
-    private void run(GeoPoint me, String myName, String myId, String helpType,
-                     boolean withDemo, String manualIp) {
+    private void run(GeoPoint me, String myName, String myId, String helpType, String manualIp) {
         post(listener::onSearching);
 
         List<Volunteer> candidates = new ArrayList<>(Discovery.find(manualIp, myId, cancelled));
-        if (withDemo) candidates.addAll(demoVolunteers(me));
         for (Volunteer v : candidates) {
             v.distanceM = Geo.distanceM(me.lat, me.lon, v.lat, v.lon);
         }
@@ -108,9 +102,7 @@ public final class Dispatcher {
             post(() -> listener.onRinging(v, index, snapshot.size()));
             tried++;
 
-            Outcome outcome = v.isMock()
-                    ? ringMock(v, helpType)
-                    : ringReal(v, me, myName, helpType);
+            Outcome outcome = ringReal(v, me, myName, helpType);
 
             if (outcome == Outcome.CANCELLED) return;
             if (outcome == Outcome.ACCEPTED) {
@@ -184,41 +176,6 @@ public final class Dispatcher {
                 audioSocket.close();
             }
         }
-    }
-
-    /** Симуляция ответа демо-волонтёра — чтобы показать каскад на одном устройстве/эмуляторе. */
-    private Outcome ringMock(Volunteer v, String helpType) {
-        switch (v.mockBehavior) {
-            case DECLINE:
-                return waitOrCancel(4000) ? Outcome.CANCELLED : Outcome.DECLINED;
-            case NO_ANSWER:
-                return waitOrCancel(Config.RING_TIMEOUT_MS) ? Outcome.CANCELLED : Outcome.NO_ANSWER;
-            case ACCEPT:
-            default:
-                if (waitOrCancel(3000)) return Outcome.CANCELLED;
-                App.get().callSession().startDemo(v.name + " (демо)", v.distanceM, helpType);
-                return Outcome.ACCEPTED;
-        }
-    }
-
-    /** true — если вызов отменили во время ожидания. */
-    private boolean waitOrCancel(long ms) {
-        try {
-            return cancelLatch.await(ms, TimeUnit.MILLISECONDS);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            return true;
-        }
-    }
-
-    /** Три демо-волонтёра вокруг пользователя: отклонит, не ответит, примет. */
-    private static List<Volunteer> demoVolunteers(GeoPoint me) {
-        List<Volunteer> list = new ArrayList<>();
-        // 0.001° широты ≈ 111 м
-        list.add(Volunteer.mock("demo-1", "Алия", me.lat + 0.0011, me.lon, Volunteer.MockBehavior.DECLINE));
-        list.add(Volunteer.mock("demo-2", "Дмитрий", me.lat - 0.0025, me.lon + 0.0015, Volunteer.MockBehavior.NO_ANSWER));
-        list.add(Volunteer.mock("demo-3", "Марат", me.lat + 0.0040, me.lon - 0.0050, Volunteer.MockBehavior.ACCEPT));
-        return list;
     }
 
     private static void post(Runnable r) {

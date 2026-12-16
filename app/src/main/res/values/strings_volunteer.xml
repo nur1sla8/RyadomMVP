@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stat_hours">часов</string>
+    <string name="stat_points">баллов</string>
+    <string name="stat_helped">выполнено</string>
+    <string name="feed_title">Кому нужна помощь</string>
+    <string name="feed_all">Все</string>
+    <string name="feed_urgent">Срочно</string>
+    <string name="feed_take">Взять заявку</string>
+    <string name="feed_person">%1$s, %2$s</string>
+    <string name="feed_person_far">%1$s, расстояние неизвестно</string>
+    <string name="feed_empty">Сейчас открытых заявок нет. Новые появятся здесь сами.</string>
+    <string name="feed_empty_filter">В этой категории заявок нет</string>
+    <string name="my_task">Продолжить: %1$s, %2$s</string>
+    <string name="task_title">Помощь</string>
+    <string name="task_call">Позвонить: %1$s</string>
+    <string name="task_map">Карта и расстояние</string>
+    <string name="task_needs">Важно: %1$s</string>
+    <string name="task_address">Адрес: %1$s</string>
+    <string name="task_no_address">Адрес не указан, уточните по телефону</string>
+    <string name="task_distance">До человека %1$s</string>
+    <string name="task_finish">Работа выполнена</string>
+    <string name="task_release">Не смогу помочь</string>
+    <string name="task_release_question">Вернуть заявку в общий список? Её сможет взять другой волонтёр.</string>
+    <string name="task_release_yes">Вернуть заявку</string>
+    <string name="task_release_no">Продолжить помогать</string>
+    <string name="task_code_title">Введите код</string>
+    <string name="task_code_desc">Получатель видит 4 цифры на своём экране. Попросите назвать их.</string>
+    <string name="task_code_hint">4 цифры</string>
+    <string name="task_code_short">Нужно 4 цифры</string>
+    <string name="task_confirm">Подтвердить помощь</string>
+    <string name="task_done_title">Спасибо, помощь засчитана</string>
+    <string name="task_credit">+%1$s ч, +%2$d баллов</string>
+    <string name="task_total">Всего: %1$s ч, %2$d баллов</string>
+    <string name="task_done_button">К списку заявок</string>
+    <string name="task_cancelled">Получатель отменил заявку</string>
+    <string name="vs_in_progress">Вы помогаете</string>
+    <string name="vs_awaiting">Осталось ввести код</string>
+    <string name="vs_completed">Завершена</string>
+    <string name="vs_cancelled">Отменена</string>
+</resources>

@@ -86,6 +86,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/needs"
+            style="@style/Text.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:visibility="gone" />
     </LinearLayout>
 
     <View
@@ -130,7 +138,7 @@
         android:minHeight="78dp"
         android:text="@string/accept"
         android:textSize="22sp"
-        app:backgroundTint="@color/ok" />
+        app:backgroundTint="@color/button_ok" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnDecline"

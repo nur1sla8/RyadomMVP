@@ -21,6 +21,9 @@ public final class Geo {
 
     /** «≈ 40 м», «≈ 350 м», «≈ 1,2 км». */
     public static String formatDistance(double meters) {
+        if (Double.isNaN(meters)) {
+            return "расстояние неизвестно";
+        }
         if (meters < 20) {
             return "меньше 20 м";
         }

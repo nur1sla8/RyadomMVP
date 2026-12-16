@@ -1,4 +1,4 @@
-package com.ryadom.app.ui;
+package com.ryadom.app.ui.volunteer;
 
 import android.Manifest;
 import android.content.Intent;
@@ -17,17 +17,20 @@ import androidx.core.content.ContextCompat;
 import com.ryadom.app.App;
 import com.ryadom.app.Config;
 import com.ryadom.app.R;
+import com.ryadom.app.call.IncomingCall;
+import com.ryadom.app.call.IncomingCalls;
 import com.ryadom.app.databinding.ActivityIncomingBinding;
-import com.ryadom.app.net.VolunteerServer;
+import com.ryadom.app.ui.CallActivity;
+import com.ryadom.app.ui.Ui;
 import com.ryadom.app.util.Geo;
 import com.ryadom.app.util.Haptics;
 
 /** Входящий вызов у волонтёра: кто, что нужно, как далеко; «Принять» / «Отклонить». */
-public class IncomingCallActivity extends AppCompatActivity implements VolunteerServer.Listener {
+public class IncomingCallActivity extends AppCompatActivity implements IncomingCalls.Listener {
 
     private ActivityIncomingBinding b;
-    private VolunteerServer server;
-    private VolunteerServer.IncomingCall call;
+    private IncomingCalls server;
+    private IncomingCall call;
     private Ringtone ringtone;
     private CountDownTimer timer;
     private boolean decided;
@@ -45,7 +48,7 @@ public class IncomingCallActivity extends AppCompatActivity implements Volunteer
         b = ActivityIncomingBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
 
-        server = App.get().volunteerServer();
+        server = App.get().incomingCalls();
         call = server.pending();
         if (call == null) {
             finish();
@@ -55,7 +58,10 @@ public class IncomingCallActivity extends AppCompatActivity implements Volunteer
 
         b.callerName.setText(call.callerName);
         b.helpType.setText(call.helpType.isEmpty() ? getString(R.string.help_unspecified) : call.helpType);
-        b.distance.setText(getString(R.string.incoming_distance, Geo.formatDistance(call.distanceM)));
+        Ui.show(b.needs, !call.needs.isEmpty());
+        b.needs.setText(getString(R.string.task_needs, call.needs));
+        String distance = getString(R.string.incoming_distance, Geo.formatDistance(call.distanceM));
+        b.distance.setText(call.locationTest ? distance + getString(R.string.distance_test_suffix) : distance);
 
         b.btnAccept.setOnClickListener(v -> accept());
         b.btnDecline.setOnClickListener(v -> decline());
@@ -135,14 +141,14 @@ public class IncomingCallActivity extends AppCompatActivity implements Volunteer
         finish();
     }
 
-    // ---------- VolunteerServer.Listener ----------
+    // ---------- IncomingCalls.Listener ----------
 
     @Override
-    public void onIncoming(VolunteerServer.IncomingCall c) {
+    public void onIncoming(IncomingCall c) {
     }
 
     @Override
-    public void onIncomingCancelled(VolunteerServer.IncomingCall c) {
+    public void onIncomingCancelled(IncomingCall c) {
         if (c != call || decided) return;
         decided = true;
         stopRinging();
@@ -154,9 +160,13 @@ public class IncomingCallActivity extends AppCompatActivity implements Volunteer
     }
 
     @Override
-    public void onAccepted(VolunteerServer.IncomingCall c) {
+    public void onAccepted(IncomingCall c) {
         if (c != call) return;
-        startActivity(new Intent(this, CallActivity.class));
+        Intent talk = new Intent(this, CallActivity.class);
+        String requestId = App.get().callSession().requestId();
+        // Под звонком лежит экран помощи: после разговора волонтёр сразу видит адрес и контакты.
+        if (requestId == null) startActivity(talk);
+        else startActivities(new Intent[]{VolunteerActiveTaskActivity.intent(this, requestId), talk});
         finish();
     }
 

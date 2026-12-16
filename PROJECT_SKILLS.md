@@ -6,19 +6,21 @@
 ## 1. Архитектура (намеренно простая)
 
 ```
-ui/        Activity-экраны и одна кастомная View (HoldToCallButton)
-call/      Dispatcher (каскадный вызов), CallSession (активный звонок, синглтон)
+ui/        auth, seeker, volunteer, map, settings — экраны по ролям; общие CallActivity, HoldToCallButton, Ui, HomeBar
+data/      HelpRepository — единственный вход к заявкам для экранов; SyncRepository + HttpTransport / LocalTransport
+call/      RepositoryCascade и RepositoryIncomingCalls (через сервер), Dispatcher (напрямую), CallSession (активный звонок)
 net/       Discovery (UDP-поиск), VolunteerServer (TCP-приём вызовов), CallConnection, Protocol
 audio/     AudioLink — PCM 16 кГц моно поверх UDP, AudioRecord/AudioTrack
-location/  LocationProvider — LocationManager + тестовые координаты как запасной вариант
-model/     Volunteer, GeoPoint
+location/  LocationTracker — Fused, запасной LocationManager, тестовая точка; TripService — GPS в пути
+model/     User, HelpRequest, VolunteerStats, Volunteer, GeoPoint
 util/      Geo, Prefs, Haptics
 ```
 
 - Без DI, без MVVM-слоёв, без Rx/корутин. Потоки — `Thread`/`ExecutorService`, в UI — через `App.runOnUi()`.
-- Синглтоны живут в `App` (Application): `callSession()`, `volunteerServer()`.
-- Без сторонних SDK: звонки идут напрямую между устройствами в одной Wi‑Fi-сети. Это осознанный выбор для хакатона:
-  ноль ключей, ноль серверов. Замена транспорта (WebRTC/Agora) делается внутри `AudioLink` + `Dispatcher`, UI не меняется.
+- Синглтоны живут в `App` (Application): `repository()`, `callSession()`, `locationTracker()`, `volunteerServer()`.
+- Статусы заявок меняет только сервер (`backend/requests_api.py`), приложение показывает `Snapshot`. Правила — в `docs/TEAM.md`.
+- Формат ответов `LocalTransport` и сервера одинаковый: меняете один — меняйте и второй.
+- Карта — osmdroid (OpenStreetMap). Голос идёт через наш сервер или напрямую по Wi‑Fi, ключи не нужны. Замена транспорта (WebRTC/Agora) делается внутри `AudioLink` + `Dispatcher`, UI не меняется.
 
 ## 2. Стиль кода Java
 
@@ -28,7 +30,7 @@ util/      Geo, Prefs, Haptics
 - Имена: классы `PascalCase`, методы/поля `camelCase`, константы `UPPER_SNAKE_CASE`.
 - Сетевые и аудио-операции **никогда** не выполняются в главном потоке.
 - Колбэки из фоновых потоков в UI — только через `App.runOnUi(...)`; в Activity перед обновлением проверяем `isFinishing()`.
-- Все строки интерфейса — в `res/values/strings.xml` (русский язык).
+- Строки — в `strings_<раздел>.xml`, общие в `strings.xml` (русский язык).
 - Любое поле, общее для нескольких потоков, — `volatile` или под `synchronized`.
 
 ## 3. Runtime-разрешения
@@ -37,7 +39,7 @@ util/      Geo, Prefs, Haptics
 |---|---|---|
 | `RECORD_AUDIO` | оба режима, без него звонок невозможен | экран показывает пояснение и кнопку «Открыть настройки», вызов не начинается |
 | `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | расчёт дистанции | используем тестовые координаты (`Config.FALLBACK_LAT/LON`), в UI пишем «тестовые координаты» |
-| `POST_NOTIFICATIONS` | не используется в MVP | — |
+| `POST_NOTIFICATIONS` | уведомление о GPS во время помощи | GPS работает, уведомления не видно |
 
 Правила:
 - Запрашиваем через `ActivityResultContracts.RequestMultiplePermissions` при входе на экран роли, а не при старте приложения.
@@ -63,7 +65,7 @@ util/      Geo, Prefs, Haptics
 - Зоны нажатия ≥ 64dp, основной текст ≥ 18sp, заголовки 28–32sp.
 - Светлая палитра, высокий контраст (текст `#111111` на `#F6F5F2`), без градиентов и декоративных иконок.
 - Цвет — не единственный носитель смысла: у каждого статуса есть текст.
-- Кнопка вызова: удержание 1.1 с, прогресс-кольцо, вибро в начале и при срабатывании.
+- Кнопка вызова: удержание 1,2 с, отсчёт по часам (не по анимации), прогресс-кольцо, вибро в начале и при срабатывании.
   Для TalkBack двойное касание (accessibility click) вызывает сразу — это уже осознанное действие.
 - Все интерактивные элементы имеют `contentDescription` или видимый текст.
 
@@ -76,5 +78,5 @@ util/      Geo, Prefs, Haptics
 
 ## 7. Чего в MVP сознательно нет
 
-Наград/бонусов, партнёров, аккаунтов, бэкенда, push-уведомлений, работы в фоне (волонтёр принимает вызовы, пока экран приложения открыт),
-работы через интернет между разными сетями (только одна локальная сеть).
+Каталога наград, партнёров, входа по паролю, push-уведомлений, вызовов в фоне (волонтёр принимает вызовы, пока экран приложения открыт),
+работы через интернет (сервер без шифрования, только своя сеть).

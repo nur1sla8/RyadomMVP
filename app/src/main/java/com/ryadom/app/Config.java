@@ -19,7 +19,7 @@ public final class Config {
     public static final int RING_TIMEOUT_MS = 15_000;
 
     /** Удержание кнопки вызова. */
-    public static final int HOLD_TO_CALL_MS = 1100;
+    public static final int HOLD_TO_CALL_MS = 1200;
 
     /** Время получения координат, после которого берём запасной вариант. */
     public static final int LOCATION_TIMEOUT_MS = 4000;

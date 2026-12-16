@@ -13,7 +13,7 @@
         android:background="@color/surface"
         app:navigationContentDescription="@string/back"
         app:navigationIcon="@drawable/ic_back"
-        app:title="@string/requester_title"
+        app:title="@string/urgent_title"
         app:titleTextAppearance="@style/Text.Heading" />
 
     <View
@@ -36,92 +36,14 @@
             android:paddingEnd="20dp"
             android:paddingBottom="28dp">
 
-            <!-- Блок выбора типа помощи с выразительным заголовком -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_panel"
-                android:orientation="vertical"
-                android:padding="18dp">
-
-                <TextView
-                    style="@style/Text.Heading"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/what_needed"
-                    android:textSize="18sp" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipsHelp"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    app:chipSpacingHorizontal="8dp"
-                    app:chipSpacingVertical="8dp"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipEscort"
-                        style="@style/Widget.Ryadom.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:text="@string/help_escort" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipHousehold"
-                        style="@style/Widget.Ryadom.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/help_household" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipRead"
-                        style="@style/Widget.Ryadom.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/help_read" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipOther"
-                        style="@style/Widget.Ryadom.Chip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/help_other" />
-                </com.google.android.material.chip.ChipGroup>
-            </LinearLayout>
-
-            <!-- Кнопка вызова удержанием -->
-            <com.ryadom.app.ui.HoldToCallButton
-                android:id="@+id/holdButton"
-                android:layout_width="236dp"
-                android:layout_height="236dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="24dp"
-                android:contentDescription="@string/hold_cd" />
-
-            <TextView
-                android:id="@+id/holdHint"
-                style="@style/Text.Body"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:accessibilityLiveRegion="polite"
-                android:gravity="center"
-                android:text="@string/hold_hint"
-                android:textColor="@color/text_secondary" />
-
             <!-- Панель статуса поиска и каскада -->
             <LinearLayout
                 android:id="@+id/statusPanel"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
                 android:background="@drawable/bg_vol_status_offline"
                 android:orientation="vertical"
-                android:padding="20dp"
-                android:visibility="gone">
+                android:padding="20dp">
 
                 <TextView
                     android:id="@+id/statusTitle"
@@ -188,6 +110,46 @@
                     android:visibility="gone" />
             </LinearLayout>
 
+            <!-- Никто не ответил: что ещё можно сделать -->
+            <LinearLayout
+                android:id="@+id/nextSteps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRetry"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/urgent_retry" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPublish"
+                style="@style/Widget.Ryadom.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/seeker_publish" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnTrusted"
+                style="@style/Widget.Ryadom.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEmergency"
+                style="@style/Widget.Ryadom.Button.Danger"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/urgent_112" />
+            </LinearLayout>
+
             <TextView
                 android:id="@+id/attemptsLabel"
                 style="@style/Text.Label"
@@ -229,7 +191,7 @@
                     style="@style/Text.Secondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textSize="14sp" />
+                    android:text="@string/st_locating" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

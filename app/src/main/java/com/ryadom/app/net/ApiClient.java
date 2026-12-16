@@ -3,6 +3,9 @@ package com.ryadom.app.net;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.ryadom.app.App;
+import com.ryadom.app.util.Prefs;
+
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -12,13 +15,23 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 public class ApiClient {
-    // Эмулятор Android обращается к localhost компьютера через 10.0.2.2
-    public static final String BASE_URL = "http://10.0.2.2:8080";
+    /** Адрес по умолчанию: эмулятор обращается к localhost компьютера через 10.0.2.2. */
+    private static final String DEFAULT_ADDRESS = "10.0.2.2";
+    private static final int DEFAULT_PORT = 8080;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     public interface Callback {
         void onSuccess(int code, String body);
         void onError(String error);
+    }
+
+    /** Базовый адрес из настроек. Порт и http:// можно не указывать. */
+    public static String baseUrl(String address) {
+        String a = address == null ? "" : address.trim();
+        if (a.isEmpty()) a = DEFAULT_ADDRESS;
+        while (a.endsWith("/")) a = a.substring(0, a.length() - 1);
+        if (a.startsWith("http://") || a.startsWith("https://")) return a;
+        return "http://" + a + (a.contains(":") ? "" : ":" + DEFAULT_PORT);
     }
 
     public static void get(String path, Callback cb) {
@@ -30,10 +43,11 @@ public class ApiClient {
     }
 
     private static void request(String method, String path, String jsonBody, Callback cb) {
+        final String baseUrl = baseUrl(new Prefs(App.get()).serverAddress());
         new Thread(() -> {
             HttpURLConnection conn = null;
             try {
-                URL url = new URL(BASE_URL + path);
+                URL url = new URL(baseUrl + path);
                 conn = (HttpURLConnection) url.openConnection();
                 conn.setRequestMethod(method);
                 conn.setConnectTimeout(7000);

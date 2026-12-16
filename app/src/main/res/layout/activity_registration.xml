@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:orientation="vertical">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        style="@style/Widget.Ryadom.Toolbar.Back"
+        app:title="@string/reg_title" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/line" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout style="@style/Screen.Content">
+
+            <TextView
+                android:id="@+id/intro"
+                style="@style/Text.Body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/boxFirstName"
+                style="@style/Widget.Ryadom.Input"
+                android:hint="@string/reg_first_name">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputFirstName"
+                    style="@style/Widget.Ryadom.Input.Field"
+                    android:autofillHints="personGivenName"
+                    android:inputType="textPersonName|textCapWords"
+                    android:maxLength="40" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/boxLastName"
+                style="@style/Widget.Ryadom.Input"
+                android:hint="@string/reg_last_name">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputLastName"
+                    style="@style/Widget.Ryadom.Input.Field"
+                    android:autofillHints="personFamilyName"
+                    android:inputType="textPersonName|textCapWords"
+                    android:maxLength="40" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/boxPhone"
+                style="@style/Widget.Ryadom.Input"
+                android:hint="@string/reg_phone"
+                app:helperText="@string/reg_phone_hint">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputPhone"
+                    style="@style/Widget.Ryadom.Input.Field"
+                    android:autofillHints="phone"
+                    android:inputType="phone"
+                    android:maxLength="20" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <LinearLayout
+                android:id="@+id/seekerFields"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/boxAddress"
+                style="@style/Widget.Ryadom.Input"
+                android:hint="@string/reg_address"
+                app:helperText="@string/reg_address_hint">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputAddress"
+                    style="@style/Widget.Ryadom.Input.Field"
+                    android:autofillHints="postalAddress"
+                    android:inputType="textPostalAddress|textCapSentences"
+                    android:maxLength="200" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/reg_needs_title" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chipsNeeds"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:chipSpacingVertical="8dp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/boxNeeds"
+                style="@style/Widget.Ryadom.Input"
+                android:hint="@string/reg_needs_other">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputNeeds"
+                    style="@style/Widget.Ryadom.Input.Field"
+                    android:importantForAutofill="no"
+                    android:inputType="text|textCapSentences"
+                    android:maxLength="150" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Text.Heading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/reg_trusted_title" />
+
+            <TextView
+                style="@style/Text.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/reg_trusted_desc" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/boxTrustedName"
+                style="@style/Widget.Ryadom.Input"
+                android:hint="@string/reg_trusted_name">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputTrustedName"
+                    style="@style/Widget.Ryadom.Input.Field"
+                    android:importantForAutofill="no"
+                    android:inputType="textPersonName|textCapWords"
+                    android:maxLength="60" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/boxTrustedPhone"
+                style="@style/Widget.Ryadom.Input"
+                android:hint="@string/reg_trusted_phone">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputTrustedPhone"
+                    style="@style/Widget.Ryadom.Input.Field"
+                    android:importantForAutofill="no"
+                    android:inputType="phone"
+                    android:maxLength="20" />
+            </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/volunteerFields"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/boxOrganization"
+                style="@style/Widget.Ryadom.Input"
+                android:hint="@string/reg_organization"
+                app:helperText="@string/reg_organization_hint">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/inputOrganization"
+                    style="@style/Widget.Ryadom.Input.Field"
+                    android:importantForAutofill="no"
+                    android:inputType="text|textCapSentences"
+                    android:maxLength="80" />
+            </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/privacy"
+                style="@style/Text.Secondary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/reg_privacy" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSave"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/reg_save" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

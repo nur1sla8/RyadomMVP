@@ -4,26 +4,23 @@
     <string name="back">Назад</string>
 
     <!-- Выбор роли -->
-    <string name="role_subtitle">Голосовой вызов ближайшего волонтёра</string>
+    <string name="role_subtitle">Помощь волонтёра поблизости</string>
     <string name="role_help_title">Мне нужна помощь</string>
-    <string name="role_help_desc">Вызвать волонтёра поблизости и поговорить с ним голосом</string>
+    <string name="role_help_desc">Вызвать волонтёра сейчас или оставить заявку</string>
     <string name="role_volunteer_title">Я волонтёр</string>
-    <string name="role_volunteer_desc">Выйти на линию и принимать вызовы рядом с собой</string>
-    <string name="demo_settings">Настройки демо</string>
-    <string name="your_name">Ваше имя</string>
-    <string name="demo_volunteers">Демо-волонтёры</string>
-    <string name="demo_volunteers_desc">Три симулированных волонтёра: отклонит, не ответит, примет. Нужны для проверки каскада на одном устройстве.</string>
+    <string name="role_volunteer_desc">Отвечать на вызовы и брать заявки рядом с собой</string>
     <string name="manual_ip">IP волонтёра вручную</string>
     <string name="manual_ip_hint">Если автопоиск в сети не работает. Адрес показан на экране волонтёра.</string>
-    <string name="role_footer">Полный голосовой звонок: два телефона в одной Wi‑Fi сети (или один раздаёт точку доступа).</string>
+    <string name="server_address">Адрес сервера</string>
+    <string name="server_address_hint">Его печатает сервер при запуске, например 192.168.1.5. Все телефоны должны попасть на один сервер.</string>
+    <string name="server_check">Проверить связь с сервером</string>
+    <string name="server_checking">Проверяем…</string>
+    <string name="server_ok">Сервер отвечает, всё готово</string>
+    <string name="server_unreachable">Сервер не отвечает. Проверьте, что он запущен, телефон в той же сети и адрес верный.</string>
+    <string name="server_wrong">По этому адресу отвечает что-то другое или сервер с ошибкой. Проверьте адрес и консоль сервера.</string>
 
     <!-- Звонящий -->
-    <string name="requester_title">Вызов волонтёра</string>
     <string name="what_needed">Что нужно</string>
-    <string name="help_escort">Сопроводить</string>
-    <string name="help_household">Бытовая помощь</string>
-    <string name="help_read">Прочитать, объяснить</string>
-    <string name="help_other">Другое</string>
     <string name="hold_line1">Вызвать</string>
     <string name="hold_line2">волонтёра</string>
     <string name="hold_cd">Вызвать волонтёра. Удерживайте кнопку или дважды коснитесь.</string>
@@ -38,7 +35,7 @@
     <string name="st_ringing_detail">%1$s от вас · попытка %2$d из %3$d</string>
     <string name="st_waiting">Ждём ответа: %1$d с</string>
     <string name="st_none_found">Волонтёров рядом не найдено</string>
-    <string name="st_none_found_detail">Проверьте, что волонтёр «на линии» и телефоны в одной Wi‑Fi сети, или включите демо-волонтёров.</string>
+    <string name="st_none_found_detail">Сейчас никто из волонтёров не на линии. Можно отправить заявку всем или позвонить близким.</string>
     <string name="st_exhausted">Никто не ответил</string>
     <string name="st_exhausted_detail">Мы позвонили всем, кто был рядом (%1$d). Попробуйте ещё раз через минуту.</string>
     <string name="st_cancelled">Вызов отменён</string>
@@ -65,14 +62,6 @@
     <string name="vol_switch">На линии</string>
     <string name="vol_ip">Адрес в сети: %1$s</string>
     <string name="vol_ip_none">Нет Wi‑Fi сети — вызовы не дойдут</string>
-    <string name="vol_name">Имя для собеседника: %1$s</string>
-    <string name="vol_last_event">Последнее событие</string>
-    <string name="vol_no_events">Пока вызовов не было</string>
-    <string name="ev_incoming">%1$s — входящий вызов от «%2$s»</string>
-    <string name="ev_cancelled">%1$s — вызов отменён звонящим</string>
-    <string name="ev_accepted">%1$s — вызов принят</string>
-    <string name="ev_error">%1$s — ошибка: %2$s</string>
-    <string name="vol_mvp_note">В MVP вызовы приходят, только пока приложение открыто на экране волонтёра.</string>
 
     <!-- Входящий -->
     <string name="incoming_label">Входящий вызов</string>
@@ -101,4 +90,15 @@
     <string name="end_lost">Соединение потеряно</string>
     <string name="end_audio">Ошибка аудио: %1$s</string>
     <string name="call_back_hint">Чтобы выйти, нажмите «Завершить»</string>
+
+    <!-- Категории помощи и ошибки слоя данных -->
+    <string name="cat_groceries">Продукты</string>
+    <string name="cat_pharmacy">Аптека</string>
+    <string name="cat_household">Помощь по дому</string>
+    <string name="cat_escort">Сопровождение</string>
+    <string name="cat_other">Другое</string>
+    <string name="server_lost">Нет связи с сервером. Проверьте Wi‑Fi.</string>
+    <string name="err_unknown">Сервер не смог принять вызов. Попробуйте ещё раз.</string>
+    <string name="err_call_cancelled">Вызов отменён</string>
+    <string name="distance_test_suffix">\u0020· по тестовым координатам</string>
 </resources>
