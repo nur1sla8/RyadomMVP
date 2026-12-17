@@ -18,21 +18,55 @@ Janynda сводит это к одному действию и показыва
 
 ## Срочный вызов
 
-| 1. Удержать кнопку | 2. Вызов идёт по очереди | 3. Разговор в приложении | 4. Код после помощи |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screens/1-home.png" width="200" alt="Главный экран с красной кнопкой «Удержать»"> | <img src="docs/screens/2-cascade.png" width="200" alt="Вызов волонтёра с отсчётом времени и очередью"> | <img src="docs/screens/3-call.png" width="200" alt="Экран разговора с волонтёром"> | <img src="docs/screens/4-code.png" width="200" alt="Код из четырёх цифр для волонтёра"> |
-| Короткое касание не сработает, случайного вызова не будет | Первым звоним самому подходящему: считаем опыт, близость и похожие заявки. Не ответил за 15 секунд — звоним следующему | Номер телефона набирать не нужно | Волонтёр получает часы и баллы, только введя этот код |
+<table>
+  <tr>
+    <th width="25%" align="center">1. Удержать кнопку</th>
+    <th width="25%" align="center">2. Вызов идёт по очереди</th>
+    <th width="25%" align="center">3. Разговор в приложении</th>
+    <th width="25%" align="center">4. Код после помощи</th>
+  </tr>
+  <tr>
+    <td width="25%" align="center" valign="top"><img src="docs/screens/1-home-v11.png" width="200" alt="Главный экран с красной кнопкой «Удержать»"></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screens/2-cascade-v11.png" width="200" alt="Вызов волонтёра с отсчётом времени и очередью"></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screens/3-call-v11.png" width="200" alt="Экран разговора с волонтёром"></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screens/4-code-v11.png" width="200" alt="Код из четырёх цифр для волонтёра"></td>
+  </tr>
+  <tr>
+    <td width="25%" align="center" valign="top">Короткое касание не сработает, случайного вызова не будет</td>
+    <td width="25%" align="center" valign="top">Не ответил за 15 секунд — звоним следующему</td>
+    <td width="25%" align="center" valign="top">Номер телефона набирать не нужно</td>
+    <td width="25%" align="center" valign="top">Волонтёр получает часы и баллы, только введя этот код</td>
+  </tr>
+</table>
+
+**Кому звоним первым:** самому подходящему. Приложение считает баллы за опыт, близость и похожие заявки и показывает очередь на экране.
 
 ## Что видит волонтёр
 
-| 1. Входящий вызов | 2. Заявки рядом | 3. Карта и расстояние | 4. Часы и баллы |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screens/6-incoming.png" width="200" alt="Входящий вызов с описанием помощи и кнопками"> | <img src="docs/screens/7-feed.png" width="200" alt="Список заявок с фильтрами"> | <img src="docs/screens/9-map.png" width="200" alt="Карта с двумя точками и расстоянием"> | <img src="docs/screens/10-done.png" width="200" alt="Помощь засчитана, начислены часы и баллы"> |
-| Сразу видно, что нужно и как далеко | Адрес и телефон открываются только после принятия заявки | Обе точки обновляются по GPS | Начисляются один раз за заявку |
+<table>
+  <tr>
+    <th width="25%" align="center">1. Входящий вызов</th>
+    <th width="25%" align="center">2. Заявки рядом</th>
+    <th width="25%" align="center">3. Карта и расстояние</th>
+    <th width="25%" align="center">4. Часы и баллы</th>
+  </tr>
+  <tr>
+    <td width="25%" align="center" valign="top"><img src="docs/screens/6-incoming-v11.png" width="200" alt="Входящий вызов с описанием помощи и кнопками"></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screens/7-feed-v11.png" width="200" alt="Список заявок с фильтрами"></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screens/9-map-v11.png" width="200" alt="Карта с двумя точками и расстоянием"></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screens/10-done-v11.png" width="200" alt="Помощь засчитана, начислены часы и баллы"></td>
+  </tr>
+  <tr>
+    <td width="25%" align="center" valign="top">Сразу видно, что нужно и как далеко</td>
+    <td width="25%" align="center" valign="top">Адрес и телефон открываются только после принятия заявки</td>
+    <td width="25%" align="center" valign="top">Обе точки обновляются по GPS</td>
+    <td width="25%" align="center" valign="top">Начисляются один раз за заявку</td>
+  </tr>
+</table>
 
 ## Помощь на другое время
 
-<img src="docs/screens/5-plan.png" width="200" align="right" alt="Календарь и выбор часа для новой заявки">
+<img src="docs/screens/5-plan-v11.png" width="200" align="right" alt="Календарь и выбор часа для новой заявки">
 
 - **В календаре:** выбрать, что нужно, день и час. Прошедшее время выбрать нельзя.
 - **Голосом, без клавиатуры:** например, «Завтра в три часа дня купить хлеб и молоко».
