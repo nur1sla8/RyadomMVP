@@ -29,7 +29,7 @@ Janynda сводит это к одному действию и показыва
     <td width="25%" align="center" valign="top"><img src="docs/screens/1-home-v11.png" width="200" alt="Главный экран с красной кнопкой «Удержать»"></td>
     <td width="25%" align="center" valign="top"><img src="docs/screens/2-cascade-v11.png" width="200" alt="Вызов волонтёра с отсчётом времени и очередью"></td>
     <td width="25%" align="center" valign="top"><img src="docs/screens/3-call-v11.png" width="200" alt="Экран разговора с волонтёром"></td>
-    <td width="25%" align="center" valign="top"><img src="docs/screens/4-code-v11.png" width="200" alt="Код из четырёх цифр для волонтёра"></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screens/4-code-v12.png" width="200" alt="Код из четырёх цифр для волонтёра"></td>
   </tr>
   <tr>
     <td width="25%" align="center" valign="top">Короткое касание не сработает, случайного вызова не будет</td>
