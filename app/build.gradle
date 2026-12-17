@@ -10,8 +10,8 @@ android {
         applicationId 'com.ryadom.app'
         minSdk 24
         targetSdk 35
-        versionCode 7
-        versionName '0.10-design'
+        versionCode 8
+        versionName '0.11'
     }
 
     buildTypes {
