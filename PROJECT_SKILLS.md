@@ -74,7 +74,7 @@ util/      Geo, Prefs, Haptics
 1. Android Studio (Ladybug или новее) → **Open** → папка `RyadomMVP`.
 2. Дождаться Gradle Sync (Studio сама скачает Gradle по `gradle/wrapper/gradle-wrapper.properties`).
 3. Run ▶ на эмулятор или устройство (minSdk 24).
-4. Подробный сценарий тестирования — в `README.md`.
+4. Подробный сценарий тестирования — в `docs/SETUP.md`.
 
 ## 7. Чего в MVP сознательно нет
 

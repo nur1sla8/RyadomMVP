@@ -1,5 +1,5 @@
 #!/bin/sh
-# Запуск сервера одной командой (macOS / Linux). Windows — см. README.
+# Запуск сервера одной командой (macOS / Linux). Windows — см. docs/SETUP.md.
 set -e
 cd "$(dirname "$0")"
 [ -d .venv ] || python3 -m venv .venv
