@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import com.ryadom.app.dispatch.QueueEntry;
 import com.ryadom.app.model.GeoPoint;
 import com.ryadom.app.model.HelpRequest;
 import com.ryadom.app.model.HelpRequest.Attempt.Outcome;
@@ -17,6 +18,8 @@ import com.ryadom.app.model.User;
 
 import org.json.JSONObject;
 import org.junit.Test;
+
+import java.util.List;
 
 /** Режим без сервера: каскад, лента, код. Время подставное, поэтому тесты не ждут. */
 public class LocalTransportTest {
@@ -60,12 +63,53 @@ public class LocalTransportTest {
     }
 
     @Test
-    public void plannedRequestIsTakenAndCompletedByDemoVolunteer() {
+    public void queueExplainsOrder() {
+        register(User.Role.REQUESTER);
+        post("/requests", NewRequest.urgent(Category.ESCORT, "", HERE).toJson());
+        now += 4_000;
+        List<QueueEntry> q = sync(false).requests.get(0).queue;
+        assertEquals(3, q.size());
+        assertEquals(QueueEntry.State.DECLINED, q.get(0).state);
+        assertEquals(QueueEntry.State.RINGING, q.get(1).state);
+        assertEquals(QueueEntry.State.WAITING, q.get(2).state);
+        assertTrue(q.get(0).ranked.score() > q.get(1).ranked.score());
+        assertTrue(q.get(1).ranked.score() > q.get(2).ranked.score());
+    }
+
+    @Test
+    public void cancelledPlannedRequestIsNotCalled() {
+        register(User.Role.REQUESTER);
+        NewRequest request = NewRequest.planned(Category.PHARMACY, "", now + 86_400_000, 60, HERE);
+        post("/requests", request.toJson());
+        now += LocalTransport.DEMO_FEED_MS;
+        assertEquals("Алия", sync(false).requests.get(0).ringing().volunteerName);
+        post("/requests/" + request.id + "/cancel", new JSONObject());
+        now += LocalTransport.RING_MS;
+        assertEquals(Status.CANCELLED, sync(false).requests.get(0).status);
+        assertNull(sync(false).requests.get(0).ringing());
+    }
+
+    @Test
+    public void plannedRequestWaitsInFeedThenCalledAndCompleted() {
         register(User.Role.REQUESTER);
         post("/requests", NewRequest.planned(Category.PHARMACY, "Бинт", now + 1000, 60, HERE).toJson());
         assertEquals(Status.OPEN, sync(false).requests.get(0).status);
-        now += LocalTransport.DEMO_DELAY_MS;
-        assertEquals(Status.IN_PROGRESS, sync(false).requests.get(0).status);
+        assertEquals(LocalTransport.DEMO_FEED_MS, sync(false).requests.get(0).dispatchInMs);
+        now += LocalTransport.DEMO_FEED_MS - 1;
+        assertNull(sync(false).requests.get(0).ringing());
+        now += 1;
+        HelpRequest calling = sync(false).requests.get(0);
+        assertEquals("Алия", calling.ringing().volunteerName);
+        assertEquals(Status.OPEN, calling.status); // её всё ещё могут взять из ленты
+        assertEquals(-1, calling.dispatchInMs);
+        now += 4_000;
+        sync(false);
+        now += LocalTransport.RING_MS;
+        sync(false);
+        now += 3_000;
+        HelpRequest taken = sync(false).requests.get(0);
+        assertEquals(Status.IN_PROGRESS, taken.status);
+        assertEquals(CallState.NONE, taken.callState); // разговора нет: человек мог закрыть приложение
         double far = sync(false).requests.get(0).distanceM;
         now += LocalTransport.DEMO_HELP_MS / 2;
         assertTrue(sync(false).requests.get(0).distanceM < far); // волонтёр приближается

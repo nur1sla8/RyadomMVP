@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stat_hours">саат</string>
+    <string name="stat_points">упай</string>
+    <string name="stat_helped">иш</string>
+    <string name="feed_title">Кимге жардам керек</string>
+    <string name="feed_all">Баары</string>
+    <string name="feed_urgent">Шашылыш</string>
+    <string name="feed_take">Арызды алуу</string>
+    <string name="feed_person">%1$s, %2$s</string>
+    <string name="feed_person_far">%1$s, аралык белгисиз</string>
+    <string name="feed_empty">Азыр ачык арыздар жок. Жаңылары ушул жерде өзү чыгат.</string>
+    <string name="feed_empty_filter">Бул категорияда арыз жок</string>
+    <string name="my_task">Улантуу: %1$s, %2$s</string>
+    <string name="task_title">Жардам</string>
+    <string name="task_call">Чалуу: %1$s</string>
+    <string name="task_map">Карта жана аралык</string>
+    <string name="task_needs">Маанилүү: %1$s</string>
+    <string name="task_address">Дарек: %1$s</string>
+    <string name="task_no_address">Дарек көрсөтүлгөн эмес, телефон аркылуу тактаңыз</string>
+    <string name="task_distance">Адамга чейин %1$s</string>
+    <string name="task_finish">Иш аткарылды</string>
+    <string name="task_release">Жардам бере албайм</string>
+    <string name="task_release_question">Арыз жалпы тизмеге кайтат жана аны башка волонтёр ала алат.</string>
+    <string name="task_release_yes">Арызды кайтаруу</string>
+    <string name="task_release_no">Жардам берүүнү улантуу</string>
+    <string name="task_code_title">Кодду киргизиңиз</string>
+    <string name="task_code_desc">Жардам алуучу экранында 4 цифраны көрүп турат. Аларды айтып берүүсүн сураныңыз.</string>
+    <string name="task_code_hint">4 цифра</string>
+    <string name="task_code_short">4 цифра керек</string>
+    <string name="task_confirm">Жардамды ырастоо</string>
+    <string name="task_done_title">Рахмат, жардамыңыз эсепке алынды</string>
+    <string name="task_credit">+%1$s саат, +%2$d упай</string>
+    <string name="task_total">Бардыгы: %1$s саат, %2$d упай</string>
+    <string name="task_done_button">Арыздар тизмесине</string>
+    <string name="task_cancelled">Жардам алуучу арызды жокко чыгарды</string>
+    <string name="vs_in_progress">Сиз жардам берип жатасыз</string>
+    <string name="vs_awaiting">Кодду киргизүү калды</string>
+    <string name="vs_completed">Аяктады</string>
+    <string name="vs_cancelled">Жокко чыгарылды</string>
+    <string name="task_release_title">Арыздан баш тартасызбы?</string>
+    <string name="tab_feed">Арыздар</string>
+    <string name="tab_mine">Меники</string>
+    <string name="history_empty_volunteer">Сиз алган арыздар ушул жерде көрүнөт</string>
+</resources>

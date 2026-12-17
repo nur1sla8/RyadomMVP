@@ -4,6 +4,7 @@ import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.Path;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.Typeface;
@@ -20,7 +21,7 @@ import com.ryadom.app.util.Haptics;
 
 /**
  * Крупная кнопка вызова с защитой от случайного нажатия:
- * нужно удерживать {@link Config#HOLD_TO_CALL_MS}, прогресс рисуется кольцом, вибро в начале и при срабатывании.
+ * нужно удерживать {@link Config#HOLD_TO_CALL_MS}, прогресс рисуется заполнением кнопки, вибро в начале и при срабатывании.
  * Для TalkBack/клавиатуры срабатывает сразу по click — это уже осознанное действие.
  */
 public class HoldToCallButton extends View {
@@ -33,19 +34,18 @@ public class HoldToCallButton extends View {
     }
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint progressPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final float textSize;
-    private final RectF arcRect = new RectF();
+    private final Path clip = new Path();
+    private final RectF rect = new RectF();
+    private float baseline;
 
     private final int colorFill;
     private final int colorPressed;
     private final int colorDisabled;
-    private final float ringWidth;
-
-    private String line1;
-    private String line2;
+    private final String label;
+    private final android.graphics.drawable.Drawable icon;
+    private float textX;
     private float progress;
     private boolean pressed;
     private boolean triggered;
@@ -59,29 +59,16 @@ public class HoldToCallButton extends View {
 
     public HoldToCallButton(Context context, AttributeSet attrs) {
         super(context, attrs);
-        colorFill = ContextCompat.getColor(context, R.color.alert);
+        colorFill = ContextCompat.getColor(context, R.color.hold_fill);
         colorPressed = ContextCompat.getColor(context, R.color.alert_pressed);
         colorDisabled = ContextCompat.getColor(context, R.color.disabled);
-        float density = getResources().getDisplayMetrics().density;
-        float scaled = getResources().getDisplayMetrics().scaledDensity;
-        ringWidth = 10 * density;
-
-        trackPaint.setStyle(Paint.Style.STROKE);
-        trackPaint.setStrokeWidth(ringWidth);
-        trackPaint.setColor(ContextCompat.getColor(context, R.color.alert_soft));
-
-        progressPaint.setStyle(Paint.Style.STROKE);
-        progressPaint.setStrokeWidth(ringWidth);
-        progressPaint.setStrokeCap(Paint.Cap.ROUND);
-        progressPaint.setColor(ContextCompat.getColor(context, R.color.ink));
-
         textPaint.setColor(ContextCompat.getColor(context, R.color.surface));
         textPaint.setTextAlign(Paint.Align.CENTER);
-        textSize = 26 * scaled;
-        textPaint.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-
-        line1 = context.getString(R.string.hold_line1);
-        line2 = context.getString(R.string.hold_line2);
+        icon = ContextCompat.getDrawable(context, R.drawable.ic_phone).mutate();
+        icon.setTint(ContextCompat.getColor(context, R.color.surface));
+        textSize = 17 * getResources().getDisplayMetrics().scaledDensity;
+        textPaint.setTypeface(androidx.core.content.res.ResourcesCompat.getFont(getContext(), com.ryadom.app.R.font.nunito_extrabold));
+        label = context.getString(R.string.hold_line1);
 
         setClickable(true);
         setFocusable(true);
@@ -98,35 +85,44 @@ public class HoldToCallButton extends View {
         invalidate();
     }
 
-    /** При крупном системном шрифте подпись не должна выходить за круг. */
-    private void fitText() {
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        clip.reset();
+        rect.set(0, 0, w, h);
+        clip.addRoundRect(rect, h / 2f, h / 2f, Path.Direction.CW);
+
+        // При крупном системном шрифте подпись не должна выходить за кнопку.
         textPaint.setTextSize(textSize);
-        float widest = Math.max(textPaint.measureText(line1), textPaint.measureText(line2));
-        float room = Math.min(getWidth(), getHeight()) * 0.66f;
-        if (widest > room) textPaint.setTextSize(textSize * room / widest);
+        float widest = textPaint.measureText(label);
+        float density = getResources().getDisplayMetrics().density;
+        int iconSize = Math.round(20 * density);
+        float gap = 8 * density;
+        float room = w - h / 2f - iconSize - gap;
+        if (widest > room && room > 0) textPaint.setTextSize(textSize * room / widest);
+        float textWidth = textPaint.measureText(label);
+        int left = Math.round((w - iconSize - gap - textWidth) / 2f);
+        icon.setBounds(left, (h - iconSize) / 2, left + iconSize, (h + iconSize) / 2);
+        textX = left + iconSize + gap + textWidth / 2f;
+        Paint.FontMetrics fm = textPaint.getFontMetrics();
+        baseline = h / 2f - (fm.ascent + fm.descent) / 2f;
     }
 
     @Override
     protected void onDraw(Canvas canvas) {
-        float cx = getWidth() / 2f;
-        float cy = getHeight() / 2f;
-        float outer = Math.min(cx, cy) - ringWidth / 2f;
-        float inner = outer - ringWidth * 1.6f;
-
-        canvas.drawCircle(cx, cy, outer, trackPaint);
+        int w = getWidth();
+        int h = getHeight();
+        canvas.save();
+        canvas.clipPath(clip);
+        fillPaint.setColor(isEnabled() ? colorFill : colorDisabled);
+        canvas.drawRect(0, 0, w, h, fillPaint);
         if (progress > 0) {
-            arcRect.set(cx - outer, cy - outer, cx + outer, cy + outer);
-            canvas.drawArc(arcRect, -90, 360 * progress, false, progressPaint);
+            fillPaint.setColor(colorPressed);
+            canvas.drawRect(0, 0, w * progress, h, fillPaint);
         }
-
-        fillPaint.setColor(!isEnabled() ? colorDisabled : (pressed ? colorPressed : colorFill));
-        canvas.drawCircle(cx, cy, inner, fillPaint);
-
-        fitText();
-        Paint.FontMetrics fm = textPaint.getFontMetrics();
-        float lineH = fm.descent - fm.ascent;
-        canvas.drawText(line1, cx, cy - lineH * 0.1f, textPaint);
-        canvas.drawText(line2, cx, cy + lineH * 0.9f, textPaint);
+        icon.draw(canvas);
+        canvas.drawText(label, textX, baseline, textPaint);
+        canvas.restore();
     }
 
     @SuppressLint("ClickableViewAccessibility") // доступный путь — performClick(), см. ниже
@@ -221,12 +217,8 @@ public class HoldToCallButton extends View {
     }
 
     private boolean isInside(float x, float y) {
-        float cx = getWidth() / 2f;
-        float cy = getHeight() / 2f;
-        float r = Math.min(cx, cy);
-        float dx = x - cx;
-        float dy = y - cy;
-        return dx * dx + dy * dy <= r * r * 1.1f;
+        float slop = getHeight() * 0.25f;
+        return x >= -slop && y >= -slop && x <= getWidth() + slop && y <= getHeight() + slop;
     }
 
     @Override

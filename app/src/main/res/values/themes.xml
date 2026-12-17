@@ -29,6 +29,69 @@
         <item name="shapeAppearanceCornerExtraLarge">@style/Shape.Ryadom.Dialog</item>
         <item name="materialButtonStyle">@style/Widget.Ryadom.Button</item>
         <item name="android:textColor">@color/text</item>
+        <!-- Nunito: и для обычного текста, и для текстов внутри компонентов Material -->
+        <item name="android:fontFamily">@font/nunito</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.Ryadom.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Ryadom.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.Ryadom.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Ryadom.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Ryadom.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.Ryadom.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Ryadom.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Ryadom.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.Ryadom.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Ryadom.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.Ryadom.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.Ryadom.LabelSmall</item>
+    </style>
+
+    <style name="TextAppearance.Ryadom.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/nunito_extrabold</item>
+        <item name="android:fontFamily">@font/nunito_extrabold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/nunito_bold</item>
+        <item name="android:fontFamily">@font/nunito_bold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.TitleSmall" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/nunito_bold</item>
+        <item name="android:fontFamily">@font/nunito_bold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/nunito_semibold</item>
+        <item name="android:fontFamily">@font/nunito_semibold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/nunito_semibold</item>
+        <item name="android:fontFamily">@font/nunito_semibold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="fontFamily">@font/nunito_semibold</item>
+        <item name="android:fontFamily">@font/nunito_semibold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/nunito_bold</item>
+        <item name="android:fontFamily">@font/nunito_bold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/nunito_bold</item>
+        <item name="android:fontFamily">@font/nunito_bold</item>
+    </style>
+    <style name="TextAppearance.Ryadom.LabelSmall" parent="TextAppearance.Material3.LabelSmall">
+        <item name="fontFamily">@font/nunito_bold</item>
+        <item name="android:fontFamily">@font/nunito_bold</item>
     </style>
 
     <style name="Theme.Ryadom" parent="Base.Theme.Ryadom" />

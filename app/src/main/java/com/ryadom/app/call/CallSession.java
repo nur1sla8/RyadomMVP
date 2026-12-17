@@ -115,8 +115,8 @@ public final class CallSession {
      */
     public synchronized void startRelay(HelpRequest r, InetAddress server, boolean isCaller,
                                         Consumer<EndReason> onEnded) throws IOException {
-        if (state == State.ACTIVE) throw new IOException("Уже идёт другой звонок");
-        String help = r.description.isEmpty() ? ctx.getString(Ui.categoryLabel(r.category)) : r.description;
+        if (state == State.ACTIVE) throw new IOException(com.ryadom.app.util.Lang.t("Уже идёт другой звонок", "Башка чалуу жүрүп жатат"));
+        String help = r.description.isEmpty() ? androidx.core.content.ContextCompat.getContextForLanguage(ctx).getString(Ui.categoryLabel(r.category)) : r.description;
         reset(isCaller ? r.volunteerName : r.requesterName, r.distanceM, help, server == null, isCaller);
         requestId = r.id;
         if (server != null) {

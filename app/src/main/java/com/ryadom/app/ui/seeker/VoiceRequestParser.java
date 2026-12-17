@@ -29,6 +29,7 @@ public final class VoiceRequestParser {
         /** Названо время, которое уже прошло. */
         public boolean past;
         public String description = "";
+        final VoiceConfidence confidence = new VoiceConfidence();
     }
 
     private static final long MINUTE = 60_000L;
@@ -60,6 +61,12 @@ public final class VoiceRequestParser {
                 "семнадцать", "восемнадцать", "девятнадцать", "двадцать");
         NUMBERS.put("одну", 1);
         NUMBERS.put("две", 2);
+        // «к девяти», «около пяти», «без двадцати»
+        put(NUMBERS, 2, "двух", "трех", "четырех", "пяти", "шести", "семи", "восьми", "девяти", "десяти",
+                "одиннадцати", "двенадцати");
+        put(NUMBERS, 2, "двум", "трем", "четырем");
+        NUMBERS.put("пятнадцати", 15);
+        NUMBERS.put("двадцати", 20);
         NUMBERS.put("тридцать", 30);
         NUMBERS.put("сорок", 40);
         NUMBERS.put("пятьдесят", 50);
@@ -100,11 +107,16 @@ public final class VoiceRequestParser {
         p.findTime(r);
         p.findUrgent(r);
         r.category = p.category();
+        r.confidence.category = r.category == null ? 30 : p.mixedCategories ? 60 : 100;
+        r.confidence.time = r.urgent ? 100 : r.when == 0 ? 0 : p.guessedTime ? 70 : 100;
         r.description = p.description();
         return r;
     }
 
     // ---------- Категория ----------
+
+    /** Прозвучали слова из разных категорий, выбрали ту, которых больше. */
+    private boolean mixedCategories;
 
     private Category category() {
         if (count(ESCORT_STRONG) > 0) return Category.ESCORT;
@@ -114,6 +126,7 @@ public final class VoiceRequestParser {
         int max = 0;
         for (int i = 0; i < stems.length; i++) {
             int n = count(stems[i]);
+            mixedCategories |= n > 0 && best != null;
             if (n > max) {
                 max = n;
                 best = categories[i];
@@ -141,6 +154,8 @@ public final class VoiceRequestParser {
         for (int i = 0; i < words.size(); i++) {
             String w = words.get(i);
             boolean says = w.equals("срочно") || w.equals("срочная") || w.equals("сейчас") || w.equals("немедленно");
+            // Упавшего человека нельзя просить назвать время. Слова остаются в описании: волонтёру они важны.
+            if ((w.equals("упал") || w.equals("упала")) && r.when == 0 && !r.past) r.urgent = true;
             if (!says) continue;
             boolean negated = i > 0 && word(i - 1).equals("не");
             use(i, 1);
@@ -260,6 +275,8 @@ public final class VoiceRequestParser {
 
     /** Половину суток угадали сами: человек не сказал «утра» или «вечера». */
     private boolean guessedHalf;
+    /** Время названо не до конца: «в три» без «дня» или просто «утром». */
+    private boolean guessedTime;
 
     /** Время суток в минутах или -1. */
     private int clock() {
@@ -269,6 +286,8 @@ public final class VoiceRequestParser {
                 String[] p = w.split("[:.\\-]");
                 return found(i, 1, Integer.parseInt(p[0]), Integer.parseInt(p[1]));
             }
+            int[] before = w.equals("без") ? beforeHour(i) : null;
+            if (before != null) return found(i, before[2], before[0], before[1]);
             if (w.startsWith("полтрет")) return found(i, 1, 2, 30);
             if ((w.equals("половине") || w.equals("половина")) && i + 1 < words.size()) {
                 String next = word(i + 1);
@@ -309,15 +328,28 @@ public final class VoiceRequestParser {
             if (i >= 0) {
                 use(i, 1);
                 if (word(i - 1).equals("в")) use(i - 1, 1);
+                guessedTime = p < 3; // «полдень» — это точное время
                 return hours[p] * 60;
             }
         }
         return -1;
     }
 
+    /** «без пятнадцати десять», «без четверти час»: {час, минута, сколько слов} или null. */
+    private int[] beforeHour(int i) {
+        int[] minutes = word(i + 1).equals("четверти") ? new int[]{15, 1} : number(i + 1);
+        if (minutes == null || minutes[0] < 1 || minutes[0] > 30) return null;
+        int at = i + 1 + minutes[1];
+        if (word(at).startsWith("минут")) at++;
+        int[] hour = word(at).equals("час") ? new int[]{1, 1} : number(at);
+        if (hour == null || hour[0] < 1 || hour[0] > 23) return null;
+        return new int[]{hour[0] == 1 ? 12 : hour[0] - 1, 60 - minutes[0], at + hour[1] - i};
+    }
+
     private int found(int i, int length, int hour, int minute) {
         int from = i;
         int end = i + length;
+        int said = hour;
         if (i > 0 && Arrays.asList("в", "к", "на", "около", "часов").contains(word(i - 1))) from--;
         int half = half(end);
         if (half != 0) end++;
@@ -333,6 +365,7 @@ public final class VoiceRequestParser {
         else if (half == 1 && hour == 12) hour = 0;
         else if (half == 0 && hour >= 1 && hour <= 7) hour += 12; // «в три» — почти всегда день, а не ночь
         guessedHalf = half == 0;
+        guessedTime = half == 0 && said >= 1 && said <= 11;
         return hour * 60 + minute;
     }
 

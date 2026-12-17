@@ -37,7 +37,7 @@ public final class RelayCall implements HelpRepository.Listener {
                 call.session.startRelay(r, server, caller, call::onSessionEnded);
             } catch (IOException e) {
                 call.endOnServer();
-                String message = e.getMessage() == null ? "Не удалось начать звонок" : e.getMessage();
+                String message = e.getMessage() == null ? com.ryadom.app.util.Lang.t("Не удалось начать звонок", "Чалууну баштоо мүмкүн болгон жок") : e.getMessage();
                 App.runOnUi(() -> cb.onFailed(message));
                 return;
             }

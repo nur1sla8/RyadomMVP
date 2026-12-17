@@ -18,6 +18,7 @@ import com.ryadom.app.model.User;
 import com.ryadom.app.ui.auth.RegistrationActivity;
 import com.ryadom.app.ui.auth.RoleSelectActivity;
 import com.ryadom.app.ui.settings.ConnectionSettingsActivity;
+import com.ryadom.app.util.Lang;
 import com.ryadom.app.util.Prefs;
 import com.ryadom.app.util.When;
 
@@ -56,6 +57,7 @@ public final class HomeTabs {
         profile.btnRole.setOnClickListener(v -> activity.startActivity(RoleSelectActivity.chooseIntent(activity)));
         profile.btnSettings.setOnClickListener(v ->
                 activity.startActivity(new Intent(activity, ConnectionSettingsActivity.class)));
+        profile.btnLanguage.setOnClickListener(v -> Lang.showPicker(activity));
         backToHome = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
@@ -77,6 +79,19 @@ public final class HomeTabs {
         String detail = role == User.Role.REQUESTER ? u.address : u.organization;
         profile.info.setText((u.phone + "\n" + detail).trim());
         open(tabs.getSelectedItemId());
+        // После смены языка вкладку восстанавливает система, и делает это уже после onStart.
+        tabs.post(() -> open(tabs.getSelectedItemId()));
+    }
+
+    /** Статистика и награды волонтёра в профиле. Награды считаются из тех же данных. */
+    public void showStats(String hours, int points, int helped, int minutes) {
+        Ui.show(profile.volunteerBlock, true);
+        Ui.setText(profile.statHours, hours);
+        Ui.setText(profile.statPoints, String.valueOf(points));
+        Ui.setText(profile.statHelped, String.valueOf(helped));
+        profile.awardFirst.setAlpha(helped >= 1 ? 1f : 0.4f);
+        profile.awardFive.setAlpha(helped >= 5 ? 1f : 0.4f);
+        profile.awardHours.setAlpha(minutes >= 600 ? 1f : 0.4f);
     }
 
     public void openHome() {
@@ -89,6 +104,8 @@ public final class HomeTabs {
         Ui.show(profile.getRoot(), id == R.id.tabProfile);
         toolbar.setTitle(id == R.id.tabHome ? homeTitle
                 : activity.getString(id == R.id.tabProfile ? R.string.tab_profile : R.string.seeker_requests));
+        // Главная начинается с приветствия, профиль — с аватара. Заголовок нужен только списку заявок.
+        Ui.show(toolbar, id == R.id.tabHistory);
         backToHome.setEnabled(id != R.id.tabHome);
     }
 

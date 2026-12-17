@@ -62,6 +62,12 @@ public class VoiceRequestParserTest {
         assertWhen("2026-12-17 15:20", "завтра в пятнадцать двадцать");
         assertWhen("2026-12-16 18:00", "сегодня вечером в аптеку");
         assertWhen("2026-12-16 21:00", "сегодня в 9");
+        assertWhen("2026-12-17 09:45", "завтра без пятнадцати десять утра");
+        assertWhen("2026-12-17 12:50", "завтра без десяти час дня");
+        assertWhen("2026-12-17 17:45", "завтра без четверти шесть вечера");
+        assertWhen("2026-12-17 14:35", "завтра без двадцати пяти минут три дня");
+        assertWhen("2026-12-17 09:00", "завтра к девяти утра в больницу");
+        assertEquals(0, parse("купить печенье без сахара").when);
         assertWhen("2026-12-16 14:30", "через полчаса");
         assertWhen("2026-12-16 16:00", "через два часа");
         assertWhen("2026-12-16 14:45", "через сорок пять минут");
@@ -107,6 +113,8 @@ public class VoiceRequestParserTest {
     public void urgency() {
         assertTrue(parse("Срочно нужна помощь").urgent);
         assertTrue(parse("прямо сейчас помогите дойти до врача").urgent);
+        assertTrue(parse("я упала не могу встать").urgent);
+        assertEquals("Упала не могу встать", parse("я упала не могу встать").description);
         assertFalse(parse("не срочно, купить хлеб").urgent);
         assertFalse(parse("срочно завтра в 10 утра").urgent);
         assertEquals("", parse("Срочно нужна помощь").description);

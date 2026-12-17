@@ -142,7 +142,7 @@ public class ServerSyncTest {
         SyncRepository first = phone(User.Role.VOLUNTEER, "Первый", 20.0);
         SyncRepository second = phone(User.Role.VOLUNTEER, "Второй", 20.0);
         Result<HelpRequest> created = new Result<>();
-        human.create(NewRequest.planned(Category.GROCERIES, "Хлеб", System.currentTimeMillis() + 3_600_000, 90,
+        human.create(NewRequest.planned(Category.GROCERIES, "Хлеб", System.currentTimeMillis() + 86_400_000, 90,
                 new GeoPoint(20.0, 76.9, GeoPoint.Source.GPS, 5)), created);
         String id = created.value().id;
         await(second, s -> s.feed.stream().anyMatch(r -> r.id.equals(id)));

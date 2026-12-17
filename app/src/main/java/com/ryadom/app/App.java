@@ -15,6 +15,7 @@ import com.ryadom.app.location.TripService;
 import com.ryadom.app.model.User;
 import com.ryadom.app.net.ApiClient;
 import com.ryadom.app.net.VolunteerServer;
+import com.ryadom.app.ui.PatternBackground;
 import com.ryadom.app.ui.SystemBarInsets;
 import com.ryadom.app.util.Prefs;
 
@@ -39,6 +40,7 @@ public class App extends Application {
         volunteerServer = new VolunteerServer(this);
         locationTracker = new LocationTracker(this);
         registerActivityLifecycleCallbacks(new SystemBarInsets());
+        registerActivityLifecycleCallbacks(new PatternBackground());
     }
 
     public static App get() {

@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
     android:keepScreenOn="true"
     android:orientation="vertical"
     android:paddingStart="20dp"
@@ -12,21 +11,34 @@
     android:paddingBottom="28dp">
 
     <TextView
-        style="@style/Text.Body"
-        android:layout_width="match_parent"
+        android:id="@+id/callKind"
+        style="@style/Text.Label"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="center"
-        android:text="@string/incoming_label"
-        android:textColor="@color/text_secondary" />
-
-    <TextView
-        android:id="@+id/avatar"
-        style="@style/Text.Avatar"
-        android:layout_width="104dp"
-        android:layout_height="104dp"
         android:layout_gravity="center_horizontal"
-        android:layout_marginTop="20dp"
-        android:textSize="40sp" />
+        android:background="@drawable/bg_pill_alert"
+        android:paddingStart="14dp"
+        android:paddingTop="7dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="7dp"
+        android:text="@string/incoming_urgent"
+        android:textColor="@color/alert_pressed" />
+
+    <FrameLayout
+        android:layout_width="176dp"
+        android:layout_height="176dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="18dp"
+        android:background="@drawable/bg_halo">
+
+        <TextView
+            android:id="@+id/avatar"
+            style="@style/Text.Avatar"
+            android:layout_width="108dp"
+            android:layout_height="108dp"
+            android:layout_gravity="center"
+            android:textSize="40sp" />
+    </FrameLayout>
 
     <TextView
         android:id="@+id/callerName"
@@ -94,7 +106,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:accessibilityLiveRegion="polite"
-            android:fontFamily="sans-serif-medium"
+            android:fontFamily="@font/nunito_extrabold"
             android:textColor="@color/wait" />
 
         <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -110,22 +122,35 @@
             app:trackThickness="6dp" />
     </LinearLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnAccept"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="18dp"
-        android:minHeight="78dp"
-        android:text="@string/accept"
-        android:textSize="22sp"
-        app:backgroundTint="@color/button_ok" />
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnDecline"
-        style="@style/Widget.Ryadom.Button.Outlined"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:minHeight="68dp"
-        android:text="@string/decline" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDecline"
+            style="@style/Widget.Ryadom.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="72dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/decline_short" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAccept"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1.4"
+            android:minHeight="72dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:text="@string/accept"
+            android:textSize="20sp"
+            app:backgroundTint="@color/button_ok" />
+    </LinearLayout>
 </LinearLayout>

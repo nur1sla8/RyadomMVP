@@ -85,7 +85,7 @@ public final class AudioLink {
 
         int minRec = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
         int minPlay = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT);
-        if (minRec <= 0 || minPlay <= 0) throw new IOException("Формат аудио не поддерживается");
+        if (minRec <= 0 || minPlay <= 0) throw new IOException(com.ryadom.app.util.Lang.t("Формат аудио не поддерживается", "Аудио форматы колдоого алынбайт"));
 
         if (audioManager != null) {
             previousAudioMode = audioManager.getMode();
@@ -97,13 +97,13 @@ public final class AudioLink {
                     AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(minRec, frameBytes * 4));
         } catch (SecurityException e) {
             restoreAudioMode();
-            throw new IOException("Нет доступа к микрофону");
+            throw new IOException(com.ryadom.app.util.Lang.t("Нет доступа к микрофону", "Микрофонго уруксат жок"));
         }
         if (record.getState() != AudioRecord.STATE_INITIALIZED) {
             record.release();
             record = null;
             restoreAudioMode();
-            throw new IOException("Микрофон недоступен");
+            throw new IOException(com.ryadom.app.util.Lang.t("Микрофон недоступен", "Микрофон жеткиликсиз"));
         }
 
         if (AcousticEchoCanceler.isAvailable()) {
@@ -130,7 +130,7 @@ public final class AudioLink {
                 .build();
         if (track.getState() != AudioTrack.STATE_INITIALIZED) {
             stop();
-            throw new IOException("Динамик недоступен");
+            throw new IOException(com.ryadom.app.util.Lang.t("Динамик недоступен", "Динамик жеткиликсиз"));
         }
 
         running = true;
@@ -152,7 +152,7 @@ public final class AudioLink {
             int n = record.read(frame, key.length, frameBytes);
             if (n <= 0) {
                 if (n == AudioRecord.ERROR_INVALID_OPERATION || n == AudioRecord.ERROR_DEAD_OBJECT) {
-                    fail("Микрофон перестал отвечать");
+                    fail(com.ryadom.app.util.Lang.t("Микрофон перестал отвечать", "Микрофон жооп бербей калды"));
                     return;
                 }
                 continue;

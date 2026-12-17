@@ -1,5 +1,7 @@
 package com.ryadom.app.model;
 
+import com.ryadom.app.dispatch.QueueEntry;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -18,11 +20,11 @@ public final class HelpRequest {
     public enum Category { GROCERIES, PHARMACY, HOUSEHOLD, ESCORT, OTHER }
 
     public enum Status {
-        /** Срочный вызов: сервер перебирает волонтёров. */
+        /** Диспетчер обзванивает волонтёров по очереди. */
         SEARCHING,
         /** Никто не ответил. Можно отправить в ленту (publish) или отменить. */
         UNANSWERED,
-        /** В ленте, ждёт волонтёра. */
+        /** В ленте, ждёт волонтёра. Плановой заявке диспетчер через время помогает звонками, статус тот же. */
         OPEN,
         /** Волонтёр назначен: открыты контакты и координаты обоих. */
         IN_PROGRESS,
@@ -98,6 +100,10 @@ public final class HelpRequest {
 
     public final List<Attempt> attempts;
     public final int candidatesLeft;
+    /** Через сколько диспетчер начнёт звонить, если заявку не возьмут из ленты; -1 — уже звонит или не будет. */
+    public final long dispatchInMs;
+    /** Вся очередь обзвона: кому уже звонили, затем следующие. Пусто, если заявку не обзванивали. */
+    public final List<QueueEntry> queue;
 
     private HelpRequest(JSONObject o) {
         id = Json.text(o, "id");
@@ -130,10 +136,15 @@ public final class HelpRequest {
         audioKey = Json.text(o, "audioKey");
         audioPort = o.optInt("audioPort");
         candidatesLeft = o.optInt("candidatesLeft");
+        dispatchInMs = o.optLong("dispatchInMs", -1);
         List<Attempt> list = new ArrayList<>();
         JSONArray a = o.optJSONArray("attempts");
         for (int i = 0; a != null && i < a.length(); i++) list.add(new Attempt(a.optJSONObject(i)));
         attempts = Collections.unmodifiableList(list);
+        List<QueueEntry> entries = new ArrayList<>();
+        JSONArray q = o.optJSONArray("queue");
+        for (int i = 0; q != null && i < q.length(); i++) entries.add(QueueEntry.fromJson(q.optJSONObject(i)));
+        queue = Collections.unmodifiableList(entries);
     }
 
     public static HelpRequest fromJson(JSONObject o) {

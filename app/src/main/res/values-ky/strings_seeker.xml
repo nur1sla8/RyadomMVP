@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="seeker_voice">Үн менен айтуу</string>
+    <string name="seeker_plan">Башка убакытка</string>
+    <string name="seeker_requests">Арыздарым</string>
+    <string name="seeker_publish">Бардык волонтёрлорго жөнөтүү</string>
+    <string name="seeker_call_volunteer">Волонтёрго чалуу</string>
+    <string name="seeker_where">Волонтёр кайда</string>
+    <string name="seeker_cancel">Арызды жокко чыгаруу</string>
+    <string name="seeker_code_hint">Волонтёр жардам берсе, ага бул кодду айтыңыз</string>
+    <string name="seeker_code_cd">Ырастоо коду: %1$s</string>
+    <string name="seeker_helper">%1$s\n%2$s</string>
+    <string name="cancel_question">Волонтёрлор аны тизмеден мындан ары көрүшпөйт.</string>
+    <string name="cancel_question_active">Волонтёр дайындалган жана жолдо болушу мүмкүн. Биз ага жокко чыгарылганын билдиребиз.</string>
+    <string name="cancel_yes">Ооба, жокко чыгаруу</string>
+    <string name="cancel_no">Калтыруу</string>
+    <string name="rs_searching">Волонтёр издеп жатабыз</string>
+    <string name="rs_unanswered">Эч ким жооп берген жок</string>
+    <string name="rs_open">Волонтёр күтүүдө</string>
+    <string name="rs_in_progress">Волонтёр дайындалды</string>
+    <string name="rs_awaiting">Волонтёр бүттү, код керек</string>
+    <string name="rs_completed">Аяктады</string>
+    <string name="rs_cancelled">Жокко чыгарылды</string>
+    <string name="plan_title">Жаңы арыз</string>
+    <string name="plan_when">Качан</string>
+    <string name="plan_pick_date">Күндү тандоо</string>
+    <string name="plan_pick_time">Башка убакыт</string>
+    <string name="plan_time">Убакыт: %1$s</string>
+    <string name="plan_details">Толук маалымат</string>
+    <string name="plan_details_hint">Эмне кылуу керек</string>
+    <string name="plan_privacy">Арыз кабыл алынганга чейин волонтёрлор атыңызды, сүрөттөмөнү жана болжолдуу аралыкты гана көрүшөт. Бул жерге дарек менен телефонду жазбаңыз.</string>
+    <string name="plan_send">Арызды жөнөтүү</string>
+    <string name="plan_err_category">Эмне керек экенин тандаңыз</string>
+    <string name="plan_err_when">Күн менен убакытты тандаңыз</string>
+    <string name="plan_err_past">Бул убакыт өтүп кеткен, башкасын тандаңыз</string>
+    <string name="plan_sent">Арыз жөнөтүлдү</string>
+    <string name="voice_title">Үн жардамчысы</string>
+    <string name="voice_prompt">Эмне жана качан керек экенин айтыңыз</string>
+    <string name="voice_example">Азырынча орусча сүйлөңүз. Мисалы: «Завтра в три часа дня купить хлеб и молоко»</string>
+    <string name="voice_start">Сүйлөп баштоо</string>
+    <string name="voice_stop">Жазууну бүтүрүү</string>
+    <string name="voice_listening">Угуп жатам…</string>
+    <string name="voice_thinking">Иштетип жатам…</string>
+    <string name="voice_preview">Арызды текшериңиз</string>
+    <string name="voice_confirm">Ырастап жөнөтүү</string>
+    <string name="voice_again">Кайра айтуу</string>
+    <string name="voice_manual">Кол менен толтуруу</string>
+    <string name="voice_note">Сүйлөөнү телефонуңуздун кызматы тааныйт. Сиз ырастамайынча эч нерсе жөнөтүлбөйт.</string>
+    <string name="voice_when_unknown">Убакыт айтылган жок</string>
+    <string name="voice_now">Азыр, волонтёрлорго дароо чалабыз</string>
+    <string name="voice_no_description">Кошумча маалыматсыз</string>
+    <string name="voice_need_when">Качан келүү керек экенин уккан жокпуз. Арызды убактысы менен кайра айтыңыз.</string>
+    <string name="voice_need_past">Бул убакыт өтүп кеткен. Башкасын айтыңыз.</string>
+    <string name="voice_heard">Уктук: «%1$s»</string>
+    <string name="voice_err_no_match">Сөзүңүздү тааный алган жокпуз. Микрофонго жакыныраак болуп кайра айтыңыз.</string>
+    <string name="voice_err_network">Үн таанууга интернет керек. Байланышты текшериңиз же арызды кол менен толтуруңуз.</string>
+    <string name="voice_err_busy">Микрофон башка колдонмодо бош эмес. Бир нече секунддан кийин аракет кылыңыз.</string>
+    <string name="voice_err_language">Телефондо орусча үн таануу жок. Аны телефондун жөндөөлөрүнөн жүктөсө болот.</string>
+    <string name="voice_err_unavailable">Бул телефондо үн таануу жок. Арызды кол менен толтуруңуз.</string>
+    <string name="voice_err_mic">Сизди угуу үчүн микрофонго уруксат керек.</string>
+    <string name="voice_err_other">Үн таануу үзүлдү. Кайра аракет кылыңыз.</string>
+    <string name="urgent_label">Шашылыш чалуу</string>
+    <string name="urgent_title">Жардам чакыруу</string>
+    <string name="urgent_description">Шашылыш жардам, чоо-жайы үн менен</string>
+    <string name="urgent_retry">Волонтёрлорго кайра чалуу</string>
+    <string name="urgent_trusted">Чалуу: %1$s</string>
+    <string name="urgent_112">112ге чалуу</string>
+    <string name="urgent_published">Арыз жакынкы бардык волонтёрлорго жөнөтүлдү</string>
+    <string name="dial_no_app">Түзмөктө телефон жок. Номер: %1$s</string>
+    <string name="err_network">Байланыш жок. Wi‑Fi’ды текшерип, кайра аракет кылыңыз.</string>
+    <string name="err_already_taken">Бул арызды башка волонтёр алып койду</string>
+    <string name="err_wrong_code">Код туура келген жок. Цифраларды жардам алуучу менен текшериңиз.</string>
+    <string name="err_code_locked">Туура эмес аракет өтө көп. Бир мүнөт күтүңүз.</string>
+    <string name="err_wrong_status">Арыз өзгөрүп калды</string>
+    <string name="err_bad_time">Бул убакыт өтүп кеткен же өтө алыс</string>
+    <string name="err_action">Болбой калды. Кайра аракет кылыңыз.</string>
+    <string name="tab_home">Башкы</string>
+    <string name="tab_profile">Профиль</string>
+    <string name="history_empty">Арыздарыңыз ушул жерде көрүнөт</string>
+    <string name="cancel_title">Арызды жокко чыгарасызбы?</string>
+    <string name="plan_sent_desc">Аны жакынкы волонтёрлор көрүшөт. Кимдир бирөө арызды алганда, анын аты башкы экранда чыгат.</string>
+    <string name="plan_done">Түшүнүктүү</string>
+    <string name="plan_prev_month">Мурунку ай</string>
+    <string name="plan_next_month">Кийинки ай</string>
+    <string name="plan_date_cd">Ай: %1$s. Күндү календардан тандоо</string>
+    <string-array name="week_days">
+        <item>дш</item>
+        <item>шш</item>
+        <item>шр</item>
+        <item>бш</item>
+        <item>жм</item>
+        <item>иш</item>
+        <item>жк</item>
+    </string-array>
+</resources>

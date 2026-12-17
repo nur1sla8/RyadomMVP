@@ -6,11 +6,13 @@
 
 Статус заявки:    SEARCHING → IN_PROGRESS → AWAITING_CODE → COMPLETED
                   SEARCHING → UNANSWERED → OPEN (если человек решил отправить заявку в ленту)
+                  Плановая сразу OPEN. Не взяли вовремя — диспетчер звонит по очереди, а она остаётся в ленте
                   OPEN → IN_PROGRESS → …;  отмена → CANCELLED;  волонтёр отказался → OPEN
 Состояние звонка: NONE → ACTIVE → ENDED, от статуса заявки не зависит.
 """
 import json
 import math
+import os
 import secrets
 import threading
 import time
@@ -19,6 +21,7 @@ from functools import wraps
 
 from flask import Blueprint, jsonify, request
 
+import ranking
 import voice_ai
 from audio_relay import AudioRelay
 from db import db_cursor
@@ -28,6 +31,8 @@ relay = AudioRelay()
 
 RING_MS = 15_000             # сколько ждём ответа одного волонтёра
 VOLUNTEER_LOST_MS = 8_000    # волонтёр молчит дольше — он не на линии
+PLANNED_WAIT_MS = int(float(os.environ.get("PLANNED_WAIT_SEC", "1800")) * 1000)  # ждём, что заявку возьмут сами
+PLANNED_SOON_MS = 2 * 3600_000  # до начала осталось меньше — звоним, не дожидаясь
 REQUESTER_LOST_MS = 15_000   # звонящий пропал — не будим остальных волонтёров
 CALL_LOST_MS = 15_000        # участник разговора пропал — звонок окончен
 FEED_OVERDUE_MS = 2 * 3600_000
@@ -178,31 +183,45 @@ def _is_online(user_id):
     return bool(p.get("online")) and "lat" in p and _seen_within(user_id, VOLUNTEER_LOST_MS)
 
 
+def _experience(cur, category):
+    """volunteer_id -> (сколько заявок выполнил, сколько из них этой категории). Только подтверждённые кодом."""
+    cur.execute("SELECT volunteer_id, category, COUNT(*) AS n FROM v2_requests "
+                "WHERE status = 'COMPLETED' GROUP BY volunteer_id, category")
+    result = {}
+    for row in cur.fetchall():
+        total, same = result.get(row["volunteer_id"], (0, 0))
+        result[row["volunteer_id"]] = (total + row["n"], same + (row["n"] if row["category"] == category else 0))
+    return result
+
+
+def _candidate(req, vol_id, metres, experience, busy):
+    """metres — для показа; в баллы идёт distance, и только если обе точки настоящие."""
+    helped, same = experience.get(vol_id, (0, 0))
+    real = not req["location_test"] and not _presence.get(vol_id, {}).get("test")
+    return {"id": vol_id, "metres": metres, "distance": metres if real else None,
+            "helped": helped, "helpedInCategory": same, "busy": busy}
+
+
 def _candidates(cur, req):
-    """(свободные, ближайший первым; есть ли те, кому прямо сейчас звонит кто-то другой)."""
+    """(свободные, лучший первым; есть ли те, кому прямо сейчас звонит кто-то другой)."""
     cur.execute("SELECT volunteer_id FROM v2_offers WHERE request_id = %s", (req["id"],))
     tried = {r["volunteer_id"] for r in cur.fetchall()}
     cur.execute("SELECT volunteer_id FROM v2_offers WHERE outcome = 'RINGING'")
     ringing = {r["volunteer_id"] for r in cur.fetchall()}
-    cur.execute("SELECT volunteer_id, call_state FROM v2_requests "
-                "WHERE type = 'URGENT' AND status IN ('IN_PROGRESS', 'AWAITING_CODE')")
+    cur.execute("SELECT volunteer_id, call_state, type FROM v2_requests "
+                "WHERE status IN ('IN_PROGRESS', 'AWAITING_CODE')")
     helping = cur.fetchall()
     talking = {r["volunteer_id"] for r in helping if r["call_state"] == "ACTIVE"}
-    on_the_way = {r["volunteer_id"] for r in helping}
+    on_the_way = {r["volunteer_id"] for r in helping if r["type"] == "URGENT"}
     cur.execute("SELECT id FROM v2_users WHERE role = 'VOLUNTEER'")
     online = [r["id"] for r in cur.fetchall()
               if r["id"] not in tried and r["id"] not in talking and _is_online(r["id"])]
 
-    free = []
-    for vol_id in online:
-        if vol_id in ringing:
-            continue
-        p = _presence[vol_id]
-        dist = _distance(req["lat"], req["lon"], p["lat"], p["lon"])
-        # Сначала свободные, затем с настоящими координатами, затем ближайшие.
-        free.append((vol_id in on_the_way, p["test"], dist, vol_id))
-    free.sort()
-    return [(vol_id, dist) for _, _, dist, vol_id in free], any(v in ringing for v in online)
+    experience = _experience(cur, req["category"])
+    free = [_candidate(req, v, _distance_to(req, v), experience, v in on_the_way)
+            for v in online if v not in ringing]
+    free.sort(key=ranking.sort_key)
+    return free, any(v in ringing for v in online)
 
 
 def _set_outcome(cur, offer_id, outcome):
@@ -222,6 +241,37 @@ def _stop_search(cur, request_id, status):
                 (status, request_id))
 
 
+def _dispatch_at(req):
+    """Когда диспетчер начнёт звонить по плановой заявке, если её никто не взял."""
+    return max(req["created_at"], min(req["created_at"] + PLANNED_WAIT_MS, req["scheduled_at"] - PLANNED_SOON_MS))
+
+
+def _dispatching(req):
+    if req["type"] == "PLANNED":
+        return req["status"] == "OPEN" and _dispatch_at(req) <= now_ms() < req["scheduled_at"]
+    return req["status"] == "SEARCHING"
+
+
+def _ring_next(cur, req):
+    """Звонит следующему, если прошлый вызов закончился. False — звонить больше некому."""
+    now = now_ms()
+    offer = _ringing_offer(cur, req["id"])
+    if offer:
+        if now >= offer["expires_at"]:
+            _set_outcome(cur, offer["id"], "NO_ANSWER")
+        elif not _is_online(offer["volunteer_id"]):
+            _set_outcome(cur, offer["id"], "UNREACHABLE")
+        else:
+            return True
+    free, someone_ringing = _candidates(cur, req)
+    if free:
+        cur.execute("INSERT INTO v2_offers (id, request_id, volunteer_id, outcome, distance_m, "
+                    "created_at, expires_at) VALUES (%s, %s, %s, 'RINGING', %s, %s, %s)",
+                    (str(uuid.uuid4()), req["id"], free[0]["id"], free[0]["metres"], now, now + RING_MS))
+    # Иначе ждём: последнему подходящему волонтёру сейчас звонят по другой заявке.
+    return bool(free) or someone_ringing
+
+
 def _end_call(cur, req):
     cur.execute("UPDATE v2_requests SET call_state = 'ENDED' WHERE id = %s AND call_state = 'ACTIVE'",
                 (req["id"],))
@@ -230,7 +280,6 @@ def _end_call(cur, req):
 
 def _advance(cur):
     """Двигает всё, что зависит от времени. Вызывается при каждом обращении любого телефона."""
-    now = now_ms()
     cur.execute("SELECT * FROM v2_requests WHERE call_state = 'ACTIVE'")
     for req in cur.fetchall():
         if not all(_seen_within(u, CALL_LOST_MS) for u in (req["requester_id"], req["volunteer_id"])):
@@ -240,24 +289,19 @@ def _advance(cur):
     for req in cur.fetchall():
         if not _seen_within(req["requester_id"], REQUESTER_LOST_MS):
             _stop_search(cur, req["id"], "CANCELLED")
-            continue
-        offer = _ringing_offer(cur, req["id"])
-        if offer:
-            if now >= offer["expires_at"]:
-                _set_outcome(cur, offer["id"], "NO_ANSWER")
-            elif not _is_online(offer["volunteer_id"]):
-                _set_outcome(cur, offer["id"], "UNREACHABLE")
-            else:
-                continue
-        free, someone_ringing = _candidates(cur, req)
-        if free:
-            vol_id, dist = free[0]
-            cur.execute("INSERT INTO v2_offers (id, request_id, volunteer_id, outcome, distance_m, "
-                        "created_at, expires_at) VALUES (%s, %s, %s, 'RINGING', %s, %s, %s)",
-                        (str(uuid.uuid4()), req["id"], vol_id, dist, now, now + RING_MS))
-        elif not someone_ringing:
+        elif not _ring_next(cur, req):
             _stop_search(cur, req["id"], "UNANSWERED")
-        # Иначе ждём: последнему подходящему волонтёру сейчас звонят по другой заявке.
+
+    # Плановые — после срочных. Человеку не нужно держать приложение открытым, заявку могут взять и из ленты.
+    # Каждому звоним один раз; кто выйдет на линию позже, тоже получит вызов.
+    cur.execute("SELECT * FROM v2_requests WHERE status = 'OPEN' AND type = 'PLANNED' ORDER BY scheduled_at")
+    for req in cur.fetchall():
+        if _dispatching(req):
+            _ring_next(cur, req)
+        else:
+            offer = _ringing_offer(cur, req["id"])
+            if offer:
+                _set_outcome(cur, offer["id"], "CANCELLED")  # время помощи уже наступило
 
 
 # ---------- Что видит каждый участник ----------
@@ -317,7 +361,7 @@ def _view(cur, req, user):
         key = relay.key_for(req["room_id"], user["id"])
         if key:
             body["roomId"], body["audioKey"], body["audioPort"] = req["room_id"], key, relay.port
-    if is_requester and req["type"] == "URGENT":
+    if is_requester:
         cur.execute("SELECT * FROM v2_offers WHERE request_id = %s ORDER BY created_at", (req["id"],))
         offers = cur.fetchall()
         body["attempts"] = [{
@@ -327,9 +371,28 @@ def _view(cur, req, user):
             "distanceM": o["distance_m"], "outcome": o["outcome"],
             "leftMs": max(0, o["expires_at"] - now_ms()),
         } for o in offers]
-        if req["status"] == "SEARCHING":
-            body["candidatesLeft"] = len(_candidates(cur, req)[0])
+        dispatching = _dispatching(req)
+        if req["type"] == "PLANNED" and req["status"] == "OPEN" and not dispatching:
+            body["dispatchInMs"] = max(0, _dispatch_at(req) - now_ms())
+        if dispatching or offers and req["status"] not in ("COMPLETED", "CANCELLED"):
+            waiting = _candidates(cur, req)[0] if dispatching else []
+            body["candidatesLeft"] = len(waiting)
+            body["queue"] = _queue(cur, req, offers, waiting)
     return body
+
+
+def _queue(cur, req, offers, waiting):
+    """Очередь целиком: кому уже звонили, затем кто следующий. Нужна, чтобы порядок можно было объяснить."""
+    experience = _experience(cur, req["category"])
+    called = [(_candidate(req, o["volunteer_id"], o["distance_m"], experience, False), o["outcome"]) for o in offers]
+    result = []
+    for c, state in called + [(c, "WAITING") for c in waiting]:
+        item = {"volunteerId": c["id"], "volunteerName": _load_profile(cur, c["id"])["firstName"],
+                "helped": c["helped"], "helpedInCategory": c["helpedInCategory"], "busy": c["busy"], "state": state}
+        if c["distance"] is not None:
+            item["distanceM"] = c["distance"]
+        result.append(item)
+    return result
 
 
 def _snapshot(cur, user):
@@ -420,7 +483,8 @@ def create_request(cur, user, data):
         scheduled_at = _number(data, "scheduledAt", now_ms() - 5 * 60_000, now_ms() + 366 * 86_400_000)
         if scheduled_at is None:
             raise ApiError(400, "BAD_TIME")
-    else:
+    # Человек один: второй вызов одновременно с первым он принять не сможет.
+    if kind == "URGENT":
         cur.execute("SELECT id FROM v2_requests WHERE requester_id = %s AND status = 'SEARCHING'",
                     (user["id"],))
         for old in cur.fetchall():
@@ -450,7 +514,7 @@ def cancel_request(cur, user, data, request_id):
 
 @endpoint("/requests/<request_id>/publish", role="REQUESTER")
 def publish_request(cur, user, data, request_id):
-    """Никто не ответил на срочный вызов — человек сам решает отправить заявку в общую ленту."""
+    """Никто не ответил на срочный вызов: отправить его в общую ленту."""
     _get_own(cur, request_id, user, "requester")
     cur.execute("UPDATE v2_requests SET status = 'OPEN' WHERE id = %s AND status = 'UNANSWERED' "
                 "RETURNING *", (request_id,))
@@ -470,6 +534,9 @@ def take_request(cur, user, data, request_id):
     row = cur.fetchone()
     if not row:
         raise ApiError(409, "ALREADY_TAKEN")
+    offer = _ringing_offer(cur, request_id)
+    if offer:
+        _set_outcome(cur, offer["id"], "CANCELLED")  # заявку взяли из ленты, пока звонили другому
     return _view(cur, row, user)
 
 
@@ -482,6 +549,15 @@ def release_request(cur, user, data, request_id):
     _end_call(cur, req)
     cur.execute("UPDATE v2_requests SET status = 'OPEN', volunteer_id = NULL, code = %s, code_errors = 0 "
                 "WHERE id = %s", (f"{secrets.randbelow(10_000):04d}", request_id))
+    # Отказался сам: диспетчер не должен тут же позвонить ему по этой же заявке.
+    cur.execute("SELECT id FROM v2_offers WHERE request_id = %s AND volunteer_id = %s", (request_id, user["id"]))
+    offer = cur.fetchone()
+    if offer:
+        cur.execute("UPDATE v2_offers SET outcome = 'DECLINED' WHERE id = %s", (offer["id"],))
+    else:
+        cur.execute("INSERT INTO v2_offers (id, request_id, volunteer_id, outcome, distance_m, created_at, expires_at) "
+                    "VALUES (%s, %s, %s, 'DECLINED', %s, %s, %s)",
+                    (str(uuid.uuid4()), request_id, user["id"], _distance_to(req, user["id"]) or 0, now_ms(), now_ms()))
     return {"ok": True}
 
 
@@ -540,13 +616,16 @@ def accept_offer(cur, user, data, offer_id):
         return _view(cur, _get_own(cur, offer["request_id"], user, "volunteer"), user)
     if offer["outcome"] != "RINGING":
         raise ApiError(409, "OFFER_GONE")  # 15 секунд прошли или вызов отменён
-    cur.execute("UPDATE v2_requests SET status = 'IN_PROGRESS', call_state = 'ACTIVE', volunteer_id = %s "
-                "WHERE id = %s AND status = 'SEARCHING' RETURNING *", (user["id"], offer["request_id"]))
+    # По срочному вызову человек ждёт у телефона. По плановой заявке он мог закрыть приложение: созвонятся позже.
+    cur.execute("UPDATE v2_requests SET status = 'IN_PROGRESS', volunteer_id = %s, "
+                "call_state = CASE type WHEN 'URGENT' THEN 'ACTIVE' ELSE 'NONE' END "
+                "WHERE id = %s AND status IN ('SEARCHING', 'OPEN') RETURNING *", (user["id"], offer["request_id"]))
     req = cur.fetchone()
     if not req:
         raise ApiError(409, "OFFER_GONE")
     _set_outcome(cur, offer_id, "ACCEPTED")
-    relay.open(req["room_id"], req["requester_id"], user["id"])
+    if req["type"] == "URGENT":
+        relay.open(req["room_id"], req["requester_id"], user["id"])
     return _view(cur, req, user)
 
 

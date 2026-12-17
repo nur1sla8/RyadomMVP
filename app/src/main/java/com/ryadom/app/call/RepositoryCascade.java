@@ -73,6 +73,7 @@ public final class RepositoryCascade implements CallCascade, HelpRepository.List
             return;
         }
         if (r == null) return;
+        listener.onQueue(r.queue);
 
         for (int i = 0; i < r.attempts.size(); i++) {
             Attempt a = r.attempts.get(i);
@@ -126,7 +127,7 @@ public final class RepositoryCascade implements CallCascade, HelpRepository.List
 
     private void fail(int text) {
         finish();
-        listener.onCallFailed(App.get().getString(text));
+        listener.onCallFailed(androidx.core.content.ContextCompat.getContextForLanguage(App.get()).getString(text));
     }
 
     private void cancelOnServer() {

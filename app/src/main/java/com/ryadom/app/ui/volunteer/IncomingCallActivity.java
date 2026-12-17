@@ -1,6 +1,7 @@
 package com.ryadom.app.ui.volunteer;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.Ringtone;
@@ -31,7 +32,9 @@ public class IncomingCallActivity extends AppCompatActivity implements IncomingC
     private ActivityIncomingBinding b;
     private IncomingCalls server;
     private IncomingCall call;
+    private final Object ringLock = new Object();
     private Ringtone ringtone;
+    private boolean ringStopped;
     private CountDownTimer timer;
     private boolean decided;
 
@@ -56,6 +59,11 @@ public class IncomingCallActivity extends AppCompatActivity implements IncomingC
         }
         server.addListener(this);
 
+        if (call.planned) {
+            b.callKind.setText(R.string.incoming_planned_label);
+            b.callKind.setTextColor(ContextCompat.getColor(this, R.color.wait));
+            b.callKind.setBackgroundResource(R.drawable.bg_pill_gold);
+        }
         b.callerName.setText(call.callerName);
         b.avatar.setText(Ui.initial(call.callerName));
         b.helpType.setText(call.helpType.isEmpty() ? getString(R.string.help_unspecified) : call.helpType);
@@ -77,22 +85,37 @@ public class IncomingCallActivity extends AppCompatActivity implements IncomingC
         startCountdown();
     }
 
+    /** Мелодия готовится в фоне: на слабом телефоне это секунды, а экран вызова должен открыться сразу. */
     private void startRinging() {
-        try {
-            ringtone = RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
-            if (ringtone != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) ringtone.setLooping(true);
-                ringtone.play();
-            }
-        } catch (RuntimeException ignored) {
-            // нет мелодии на эмуляторе — достаточно вибрации и экрана
-        }
         Haptics.ringPattern(this);
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                Ringtone r = RingtoneManager.getRingtone(app,
+                        RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE));
+                if (r == null) return;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) r.setLooping(true);
+                synchronized (ringLock) {
+                    if (ringStopped) return; // ответили раньше, чем мелодия загрузилась
+                    ringtone = r;
+                    r.play();
+                }
+            } catch (RuntimeException ignored) {
+                // нет мелодии на эмуляторе — достаточно вибрации и экрана
+            }
+        }, "ringtone").start();
     }
 
     private void stopRinging() {
-        if (ringtone != null && ringtone.isPlaying()) ringtone.stop();
         Haptics.stop(this);
+        // Тоже в фоне: иначе кнопка «Принять» ждала бы, пока мелодия начнёт играть.
+        new Thread(() -> {
+            synchronized (ringLock) {
+                ringStopped = true;
+                if (ringtone != null) ringtone.stop();
+                ringtone = null;
+            }
+        }, "ringtone-stop").start();
     }
 
     private void startCountdown() {
@@ -163,6 +186,11 @@ public class IncomingCallActivity extends AppCompatActivity implements IncomingC
     @Override
     public void onAccepted(IncomingCall c) {
         if (c != call) return;
+        if (c.takenRequestId != null) {
+            startActivity(VolunteerActiveTaskActivity.intent(this, c.takenRequestId));
+            finish();
+            return;
+        }
         Intent talk = new Intent(this, CallActivity.class);
         String requestId = App.get().callSession().requestId();
         // Под звонком лежит экран помощи: после разговора волонтёр сразу видит адрес и контакты.

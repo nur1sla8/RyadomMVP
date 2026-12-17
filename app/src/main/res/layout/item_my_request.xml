@@ -25,7 +25,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:accessibilityLiveRegion="polite"
-                    android:fontFamily="sans-serif-medium" />
+                    android:fontFamily="@font/nunito_extrabold" />
             </LinearLayout>
 
             <TextView
@@ -58,17 +58,17 @@
                     android:layout_height="wrap_content"
                     android:gravity="center"
                     android:text="@string/seeker_code_hint"
-                    android:textColor="@color/surface" />
+                    android:textColor="@color/text" />
 
             <TextView
                 android:id="@+id/code"
                 android:layout_width="match_parent"
                 android:layout_height="104dp"
-                android:fontFamily="sans-serif-medium"
+                android:fontFamily="@font/nunito_extrabold"
                 android:gravity="center"
                 android:letterSpacing="0.2"
                 android:maxLines="1"
-                android:textColor="@color/surface"
+                android:textColor="@color/text"
                 app:autoSizeMaxTextSize="68sp"
                 app:autoSizeMinTextSize="36sp"
                 app:autoSizeTextType="uniform" />

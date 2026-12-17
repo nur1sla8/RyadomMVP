@@ -4,6 +4,8 @@ import android.util.Log;
 
 import com.ryadom.app.App;
 import com.ryadom.app.Config;
+import com.ryadom.app.dispatch.CandidateRanker;
+import com.ryadom.app.dispatch.QueueEntry;
 import com.ryadom.app.model.GeoPoint;
 import com.ryadom.app.model.Volunteer;
 import com.ryadom.app.net.CallConnection;
@@ -19,13 +21,16 @@ import java.net.InetSocketAddress;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Каскадный вызов без сервера, напрямую по Wi-Fi (через сервер — {@link RepositoryCascade}): найти волонтёров → отсортировать по расстоянию → звонить по очереди,
- * пока кто-то не примет. Не ответил за {@link Config#RING_TIMEOUT_MS} / отклонил / недоступен → следующий.
+ * Каскадный вызов без сервера, напрямую по Wi-Fi (через сервер — {@link RepositoryCascade}): найти волонтёров →
+ * отсортировать ({@link CandidateRanker}; о выполненных заявках здесь узнать неоткуда, поэтому решает расстояние) →
+ * звонить по очереди, пока кто-то не примет. Не ответил за {@link Config#RING_TIMEOUT_MS} / отклонил / недоступен → следующий.
  * Один экземпляр = одна попытка вызова. Колбэки — в главном потоке.
  */
 public final class Dispatcher implements CallCascade {
@@ -37,7 +42,8 @@ public final class Dispatcher implements CallCascade {
     public interface Listener {
         void onSearching();
 
-        void onCandidates(List<Volunteer> candidates);
+        /** Очередь изменилась: кто за кем, с какими баллами и чем закончился вызов. */
+        void onQueue(List<QueueEntry> queue);
 
         void onRinging(Volunteer v, int index, int total);
 
@@ -84,22 +90,27 @@ public final class Dispatcher implements CallCascade {
     private void run(GeoPoint me, String myName, String myId, String helpType, String manualIp) {
         post(listener::onSearching);
 
-        List<Volunteer> candidates = new ArrayList<>(Discovery.find(manualIp, myId, cancelled));
-        for (Volunteer v : candidates) {
+        Map<String, Volunteer> found = new HashMap<>();
+        List<CandidateRanker.Candidate> list = new ArrayList<>();
+        for (Volunteer v : Discovery.find(manualIp, myId, cancelled)) {
             v.distanceM = Geo.distanceM(me.lat, me.lon, v.lat, v.lon);
+            found.put(v.id, v);
+            list.add(new CandidateRanker.Candidate(v.id, v.name, 0, 0, v.distanceM, false));
         }
-        candidates.sort(Comparator.comparingDouble(v -> v.distanceM));
         if (cancelled.get()) return;
 
-        final List<Volunteer> snapshot = new ArrayList<>(candidates);
-        post(() -> listener.onCandidates(snapshot));
+        final List<CandidateRanker.Ranked> order = CandidateRanker.rank(list);
+        final QueueEntry.State[] states = new QueueEntry.State[order.size()];
+        Arrays.fill(states, QueueEntry.State.WAITING);
 
         int tried = 0;
-        for (int i = 0; i < candidates.size(); i++) {
+        for (int i = 0; i < order.size(); i++) {
             if (cancelled.get()) return;
-            Volunteer v = candidates.get(i);
+            Volunteer v = found.get(order.get(i).candidate.id);
             final int index = i;
-            post(() -> listener.onRinging(v, index, snapshot.size()));
+            states[i] = QueueEntry.State.RINGING;
+            postQueue(order, states);
+            post(() -> listener.onRinging(v, index, order.size()));
             tried++;
 
             Outcome outcome = ringReal(v, me, myName, helpType);
@@ -109,10 +120,18 @@ public final class Dispatcher implements CallCascade {
                 post(() -> listener.onConnected(v));
                 return;
             }
+            states[i] = QueueEntry.State.valueOf(outcome.name());
+            postQueue(order, states);
             post(() -> listener.onAttemptFinished(v, outcome));
         }
         final int total = tried;
         post(() -> listener.onExhausted(total));
+    }
+
+    private void postQueue(List<CandidateRanker.Ranked> order, QueueEntry.State[] states) {
+        List<QueueEntry> queue = new ArrayList<>();
+        for (int i = 0; i < order.size(); i++) queue.add(new QueueEntry(order.get(i), states[i]));
+        post(() -> listener.onQueue(queue));
     }
 
     private Outcome ringReal(Volunteer v, GeoPoint me, String myName, String helpType) {
@@ -145,7 +164,7 @@ public final class Dispatcher implements CallCascade {
                     } catch (IOException e) {
                         handedOver = true; // CallSession уже закрыл соединение
                         String msg = e.getMessage();
-                        post(() -> listener.onCallFailed(msg == null ? "Ошибка аудио" : msg));
+                        post(() -> listener.onCallFailed(msg == null ? com.ryadom.app.util.Lang.t("Ошибка аудио", "Аудио катасы") : msg));
                         return Outcome.CANCELLED;
                     }
                     handedOver = true;

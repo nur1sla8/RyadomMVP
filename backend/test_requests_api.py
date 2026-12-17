@@ -10,6 +10,7 @@ from unittest import mock
 from flask import Flask
 
 import db
+import ranking
 import requests_api as api
 import voice_ai
 
@@ -30,7 +31,7 @@ class Client:
     def create(self, kind="URGENT", **extra):
         data = {"id": str(uuid.uuid4()), "type": kind, "category": "PHARMACY", "lat": 43.0, "lon": 76.0, **extra}
         if kind == "PLANNED":
-            data.setdefault("scheduledAt", api.now_ms() + 3600_000)
+            data.setdefault("scheduledAt", api.now_ms() + 86_400_000)
         return self.post("/requests", **data)[1]
 
 
@@ -77,6 +78,126 @@ class RequestsTest(unittest.TestCase):
         status, body = far.post(f"/offers/{far.sync()['offer']['id']}/accept")
         self.assertEqual((200, "IN_PROGRESS", "ACTIVE"), (status, body["status"], body["callState"]))
         self.assertEqual(["DECLINED", "NO_ANSWER", "ACCEPTED"], [a["outcome"] for a in self.mine()["attempts"]])
+
+    def complete(self, vol, category="PHARMACY"):
+        self.now += 1  # заявки сортируются по времени создания, а часы здесь стоят
+        req = self.human.create("PLANNED", category=category)
+        vol.post(f"/requests/{req['id']}/take")
+        vol.post(f"/requests/{req['id']}/finish")
+        self.assertEqual(200, vol.post(f"/requests/{req['id']}/confirm", code=self.mine()["code"])[0])
+
+    def test_experienced_volunteer_is_called_before_nearest(self):
+        near, skilled = self.volunteers(43.001, 43.01)
+        for _ in range(3):
+            self.complete(skilled)
+        self.now += 1
+        self.human.create()
+        self.assertIn("offer", skilled.sync())
+        self.assertNotIn("offer", near.sync())
+        queue = self.mine()["queue"]
+        self.assertEqual([("В1", 3, 3, "RINGING"), ("В0", 0, 0, "WAITING")],
+                         [(q["volunteerName"], q["helped"], q["helpedInCategory"], q["state"]) for q in queue])
+
+    def test_test_coordinates_do_not_count_as_near(self):
+        fake, real = self.volunteers(43.0, 43.02)
+        fake.post("/sync", lat=43.0, lon=76.0, online=True, locationTest=True)
+        self.human.create()
+        self.assertIn("offer", real.sync())
+        self.assertNotIn("distanceM", self.mine()["queue"][1])
+
+    def test_third_phone_joins_running_cascade(self):
+        first, = self.volunteers(43.001)
+        self.human.create()
+        second = Client(self, "VOLUNTEER", "Новый", 43.002)
+        second.sync()
+        self.assertEqual(["RINGING", "WAITING"], [q["state"] for q in self.mine()["queue"]])
+        first.post(f"/offers/{first.sync()['offer']['id']}/decline")
+        self.assertIn("offer", second.sync())
+
+    def beat(self, *volunteers, ms=0):
+        self.now += ms
+        for v in volunteers:
+            v.sync()
+
+    def test_planned_waits_in_feed_before_calling(self):
+        vol, = self.volunteers(43.0)
+        req = self.human.create("PLANNED")
+        self.assertEqual(("OPEN", api.PLANNED_WAIT_MS), (req["status"], req["dispatchInMs"]))
+        body = vol.sync()
+        self.assertEqual(req["id"], body["feed"][0]["id"])
+        self.assertNotIn("offer", body)
+        self.beat(vol, ms=api.PLANNED_WAIT_MS - 1)
+        self.assertNotIn("offer", vol.sync())
+        self.beat(vol, ms=1)
+        # Человек давно закрыл приложение, а заявка всё ещё видна и в ленте.
+        self.assertEqual(req["id"], vol.sync()["offer"]["request"]["id"])
+        self.assertEqual(req["id"], vol.sync()["feed"][0]["id"])
+
+    def test_planned_cascade_one_by_one_then_stays_in_feed(self):
+        near, far = self.volunteers(43.001, 43.02)
+        self.human.create("PLANNED")
+        self.beat(near, far, ms=api.PLANNED_WAIT_MS - 1)
+        self.now += 1
+        near.post(f"/offers/{near.sync()['offer']['id']}/decline")
+        self.assertNotIn("offer", near.sync())
+        offer = far.sync()["offer"]
+        self.assertEqual(["DECLINED", "RINGING"], [q["state"] for q in self.mine()["queue"]])
+        self.assertEqual("DECLINED", self.mine()["attempts"][0]["outcome"])
+        far.post(f"/offers/{offer['id']}/decline")
+        self.assertEqual("OPEN", self.mine()["status"])
+        self.assertEqual(1, len(far.sync()["feed"]))
+        late = Client(self, "VOLUNTEER", "Поздний", 43.0)
+        late.sync()
+        self.assertIn("offer", late.sync())
+
+    def test_planned_accept_assigns_without_voice_call(self):
+        vol, = self.volunteers(43.0)
+        self.human.create("PLANNED")
+        self.beat(vol, ms=api.PLANNED_WAIT_MS)
+        status, body = vol.post(f"/offers/{vol.sync()['offer']['id']}/accept")
+        self.assertEqual((200, "IN_PROGRESS", "NONE"), (status, body["status"], body["callState"]))
+        self.assertNotIn("audioKey", body)
+        self.assertEqual("В0", self.mine()["volunteerName"])
+
+    def test_planned_soon_is_called_at_once(self):
+        vol, = self.volunteers(43.0)
+        self.human.create("PLANNED", scheduledAt=self.now + 3600_000)
+        self.assertIn("offer", vol.sync())
+
+    def test_planned_is_not_called_after_its_time(self):
+        vol, = self.volunteers(43.0)
+        self.human.create("PLANNED", scheduledAt=self.now + 1_000)
+        self.assertIn("offer", vol.sync())
+        self.beat(vol, ms=1_000)
+        self.assertNotIn("offer", vol.sync())
+
+    def test_taken_from_feed_or_cancelled_stops_ringing(self):
+        near, far = self.volunteers(43.001, 43.02)
+        for stop in ("take", "cancel"):
+            self.now += 1
+            req = self.human.create("PLANNED", scheduledAt=self.now + 3600_000)
+            offer = near.sync()["offer"]
+            (far if stop == "take" else self.human).post(f"/requests/{req['id']}/{stop}")
+            self.assertNotIn("offer", near.sync())
+            self.assertEqual(409, near.post(f"/offers/{offer['id']}/accept")[0])
+
+    def test_released_request_goes_to_next_volunteer(self):
+        near, far = self.volunteers(43.001, 43.02)
+        req = self.human.create("PLANNED")
+        near.post(f"/requests/{req['id']}/take")
+        self.beat(near, far, ms=api.PLANNED_WAIT_MS)
+        near.post(f"/requests/{req['id']}/release")
+        self.assertIn("offer", far.sync())
+        self.assertNotIn("offer", near.sync())
+
+    def test_ranking_matches_android_formula(self):
+        path = os.path.join(os.path.dirname(__file__), "../app/src/test/resources/eval/ranking_parity.csv")
+        with open(path, encoding="utf-8") as f:
+            rows = [line.strip().split(";") for line in f if line.strip() and not line.startswith("#")]
+        self.assertGreaterEqual(len(rows), 5)
+        for helped, same, metres, expected in rows:
+            actual = ranking.score(int(helped), int(same), float(metres) if metres else None)
+            self.assertAlmostEqual(float(expected), actual, places=6)
 
     def test_no_volunteers_then_publish_to_feed(self):
         self.assertEqual("UNANSWERED", self.human.create()["status"])

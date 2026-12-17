@@ -18,7 +18,7 @@ import java.util.function.LongConsumer;
 /** Один месяц сеткой. Дни вне разрешённого промежутка видны, но не нажимаются. */
 public class MonthView extends LinearLayout {
 
-    private static final Locale RU = new Locale("ru");
+
     private static final int DAYS = 7;
 
     private LongConsumer onPick = day -> {
@@ -50,7 +50,7 @@ public class MonthView extends LinearLayout {
             head.setTextColor(ContextCompat.getColor(getContext(), R.color.text_secondary));
             head.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
         }
-        SimpleDateFormat spoken = new SimpleDateFormat("EEEE, d MMMM", RU);
+        SimpleDateFormat spoken = new SimpleDateFormat("EEEE, d MMMM", com.ryadom.app.util.Lang.locale());
         LinearLayout week = week();
         for (int i = 0; i < shift; i++) cell(week, 18);
         int column = shift;
@@ -76,6 +76,7 @@ public class MonthView extends LinearLayout {
 
     private LinearLayout week() {
         LinearLayout row = new LinearLayout(getContext());
+        row.setBaselineAligned(false); // иначе у Nunito ячейки съезжают и становятся ниже 48dp
         addView(row, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT));
         return row;
     }
@@ -84,7 +85,7 @@ public class MonthView extends LinearLayout {
         TextView v = new TextView(getContext());
         v.setGravity(Gravity.CENTER);
         v.setTextSize(textSp);
-        row.addView(v, new LayoutParams(0, Math.round(48 * getResources().getDisplayMetrics().density), 1));
+        row.addView(v, new LayoutParams(0, Math.round(49 * getResources().getDisplayMetrics().density), 1));
         return v;
     }
 }

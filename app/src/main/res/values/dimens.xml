@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="screen_side">20dp</dimen>
-    <dimen name="section_gap">28dp</dimen>
-    <dimen name="card_padding">18dp</dimen>
+    <dimen name="section_gap">22dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
     <dimen name="card_gap">12dp</dimen>
-    <dimen name="radius_card">14dp</dimen>
-    <dimen name="radius_control">12dp</dimen>
-    <dimen name="touch_button">60dp</dimen>
-    <dimen name="touch_chip">52dp</dimen>
+    <dimen name="radius_card">22dp</dimen>
+    <dimen name="radius_control">16dp</dimen>
+    <dimen name="touch_button">52dp</dimen>
+    <!-- Видимая высота чипа 40dp; зона нажатия добирается до touch_min -->
+    <dimen name="chip_height">40dp</dimen>
+    <dimen name="touch_chip">48dp</dimen>
+    <dimen name="touch_min">48dp</dimen>
 </resources>

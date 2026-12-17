@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_title">Волонтёрлордун кезеги</string>
+    <string name="queue_title_demo">Демо-волонтёрлордун кезеги</string>
+    <string name="queue_toggle_cd">%1$s. Упайларды көрсөтүү же жашыруу үчүн басыңыз</string>
+    <string name="queue_row">%1$d. %2$s — %3$s</string>
+    <string name="queue_waiting">кезекте</string>
+    <string name="queue_waiting_busy">башкага жардам берүүдө, акыркы болуп чалабыз</string>
+    <string name="queue_ringing">азыр чалып жатабыз</string>
+    <string name="queue_accepted">чалууну кабыл алды</string>
+    <string name="queue_cancelled">чалуу токтотулду</string>
+    <string name="queue_facts">Аткарылган арыздар: %1$d, анын ичинен ушундайы: %2$d · %3$s</string>
+    <string name="queue_score">Упай: 100дөн %1$d (тажрыйба %2$d, жакындык %3$d, категория %4$d)</string>
+    <string name="planned_call_title">Волонтёрлорго чалып жатабыз</string>
+    <string name="planned_close">Түшүнүктүү</string>
+    <string name="planned_in_feed">Арыз волонтёрлордун тизмесинде</string>
+    <string name="planned_in_feed_none">Азыр линияда бир да волонтёр жок. Бирөө пайда болору менен ага чалабыз.</string>
+    <string name="planned_in_feed_tried">Линиядагылардын баарына чалдык (%1$d), бирок эч ким жардам бере алган жок. Арызды баары көрүп турат, жаңы волонтёрлорго да чалабыз.</string>
+    <string name="planned_taken">Жардам берет: %1$s</string>
+    <string name="planned_taken_detail">Волонтёр арызды алды. Ага башкы экрандан чала аласыз.</string>
+    <string name="planned_wait">Эч ким албаса, %1$d мүнөттөн кийин волонтёрлорго чала баштайбыз</string>
+    <string name="planned_wait_soon">Эч ким албаса, бир мүнөткө жетпей волонтёрлорго чала баштайбыз</string>
+    <string name="planned_open_queue">Кезекти көрүү үчүн басыңыз</string>
+    <string name="incoming_planned">%1$s\n%2$s\n\nАзыр сүйлөшүү болбойт: сиз жөн гана арызды аласыз.</string>
+    <string name="incoming_planned_label">Башка убакытка арыз</string>
+    <string name="check_category">Эмне керек экенин текшериңиз: туура эмес түшүнгөн болушубуз мүмкүн.</string>
+    <string name="check_time">Убакытты текшериңиз: туура түшүнгөнүбүзгө ишенген жокпуз.</string>
+    <string name="check_speech">Жакшы угулган жок, арызды толугу менен текшериңиз.</string>
+    <string name="check_confidence">Талдоонун ишенимдүүлүгү: 100дөн %1$d</string>
+</resources>

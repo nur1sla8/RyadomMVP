@@ -13,8 +13,6 @@ import java.util.Locale;
 /** Дата заявки словами, в часовом поясе телефона. */
 public final class When {
 
-    private static final Locale RU = new Locale("ru");
-
     private When() {
     }
 
@@ -36,11 +34,11 @@ public final class When {
         if (sameDay(c, ms)) return ctx.getString(R.string.when_today);
         c.add(Calendar.DAY_OF_YEAR, 1);
         if (sameDay(c, ms)) return ctx.getString(R.string.when_tomorrow);
-        return new SimpleDateFormat("EEE, d MMMM", RU).format(new Date(ms));
+        return new SimpleDateFormat("EEE, d MMMM", Lang.locale()).format(new Date(ms));
     }
 
     public static String time(long ms) {
-        return new SimpleDateFormat("HH:mm", RU).format(new Date(ms));
+        return new SimpleDateFormat("HH:mm", Locale.ROOT).format(new Date(ms));
     }
 
     private static boolean sameDay(Calendar day, long ms) {
