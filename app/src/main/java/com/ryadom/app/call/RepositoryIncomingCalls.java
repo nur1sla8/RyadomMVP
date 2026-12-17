@@ -2,6 +2,8 @@ package com.ryadom.app.call;
 
 import android.content.Context;
 
+import androidx.core.content.ContextCompat;
+
 import com.ryadom.app.App;
 import com.ryadom.app.Config;
 import com.ryadom.app.R;
@@ -12,6 +14,7 @@ import com.ryadom.app.model.GeoPoint;
 import com.ryadom.app.model.HelpRequest;
 import com.ryadom.app.model.User;
 import com.ryadom.app.ui.Ui;
+import com.ryadom.app.util.When;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -24,12 +27,20 @@ public final class RepositoryIncomingCalls implements IncomingCalls, HelpReposit
 
         ServerCall(Context ctx, Snapshot.Offer o) {
             super(o.request.requesterName,
-                    o.request.description.isEmpty()
-                            ? ctx.getString(Ui.categoryLabel(o.request.category)) : o.request.description,
+                    what(ctx, o.request),
                     o.request.requesterNeeds,
                     o.request.distanceM, o.request.locationTest,
                     System.currentTimeMillis() - (Config.RING_TIMEOUT_MS - o.leftMs));
             offerId = o.id;
+            planned = o.request.type == HelpRequest.Type.PLANNED;
+        }
+
+        /** У плановой заявки первым идёт время: иначе волонтёр решит, что помощь нужна сейчас. */
+        private static String what(Context app, HelpRequest r) {
+            Context ctx = ContextCompat.getContextForLanguage(app);
+            String text = r.description.isEmpty() ? ctx.getString(Ui.categoryLabel(r.category)) : r.description;
+            return r.scheduledAt > 0
+                    ? ctx.getString(R.string.incoming_planned, When.format(ctx, r.scheduledAt), text) : text;
         }
     }
 
@@ -93,7 +104,7 @@ public final class RepositoryIncomingCalls implements IncomingCalls, HelpReposit
             // EMPTY означает «ещё подключаемся», это не обрыв связи.
             if (s != Snapshot.EMPTY && wasConnected) {
                 wasConnected = false;
-                for (Listener l : listeners) l.onError(ctx.getString(R.string.server_lost));
+                for (Listener l : listeners) l.onError(ContextCompat.getContextForLanguage(ctx).getString(R.string.server_lost));
             }
             return;
         }
@@ -118,6 +129,11 @@ public final class RepositoryIncomingCalls implements IncomingCalls, HelpReposit
         repo.acceptOffer(call.offerId, new HelpRepository.Callback<HelpRequest>() {
             @Override
             public void onSuccess(HelpRequest r) {
+                if (r.type == HelpRequest.Type.PLANNED) {
+                    call.takenRequestId = r.id;
+                    for (Listener l : listeners) l.onAccepted(call);
+                    return;
+                }
                 RelayCall.start(repo, r, false, new RelayCall.Callback() {
                     @Override
                     public void onStarted() {
@@ -134,7 +150,7 @@ public final class RepositoryIncomingCalls implements IncomingCalls, HelpReposit
             @Override
             public void onError(RepoError error) {
                 int text = error == RepoError.OFFER_GONE ? R.string.incoming_cancelled : R.string.server_lost;
-                for (Listener l : listeners) l.onError(ctx.getString(text));
+                for (Listener l : listeners) l.onError(ContextCompat.getContextForLanguage(ctx).getString(text));
             }
         });
     }

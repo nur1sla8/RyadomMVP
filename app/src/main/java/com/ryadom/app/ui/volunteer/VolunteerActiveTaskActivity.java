@@ -111,7 +111,7 @@ public class VolunteerActiveTaskActivity extends AppCompatActivity implements He
         current = r;
         if (cancelledNow) {
             Haptics.confirm(this);
-            Toast.makeText(getApplicationContext(), R.string.task_cancelled, Toast.LENGTH_LONG).show();
+            Toast.makeText(androidx.core.content.ContextCompat.getContextForLanguage(getApplicationContext()), R.string.task_cancelled, Toast.LENGTH_LONG).show();
             finish();
             return;
         }

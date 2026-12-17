@@ -1,6 +1,8 @@
 package com.ryadom.app.data;
 
 import com.ryadom.app.Config;
+import com.ryadom.app.dispatch.CandidateRanker;
+import com.ryadom.app.dispatch.QueueEntry;
 import com.ryadom.app.model.HelpRequest.Attempt.Outcome;
 import com.ryadom.app.model.HelpRequest.CallState;
 import com.ryadom.app.model.HelpRequest.Status;
@@ -21,7 +23,8 @@ import java.util.function.LongSupplier;
  * Режим без сервера: один телефон, вторую сторону играют демо-участники. Всё хранится в памяти.
  * Формат ответов тот же, что у сервера, поэтому экраны не замечают разницы.
  *
- * Получатель: Алия отклонит вызов, Дмитрий не ответит, Марат примет; плановую заявку Марат возьмёт сам.
+ * Получатель: Алия отклонит вызов, Дмитрий не ответит, Марат примет; по заявке на другое время они начнут
+ * звонить через 20 секунд: столько в демо ждём, что её возьмут из ленты.
  * Волонтёр: в ленте три заявки, а после выхода на линию поступит один вызов. Код всегда {@link #DEMO_CODE}.
  * Демо-волонтёр постепенно приближается, чтобы карту и расстояние можно было проверить без второго телефона.
  */
@@ -29,15 +32,38 @@ final class LocalTransport implements Transport {
 
     static final String DEMO_CODE = "1234";
     static final long RING_MS = 15_000;
+    static final long DEMO_FEED_MS = 20_000;
     static final long DEMO_DELAY_MS = 5_000;
     static final long DEMO_HELP_MS = 30_000;
     static final long DEMO_CODE_MS = 30_000;
 
     private static final double METERS_PER_DEGREE = 111_195;
-    private static final String[] BOTS = {"Алия", "Дмитрий", "Марат"};
-    private static final Outcome[] BOT_ANSWERS = {Outcome.DECLINED, Outcome.NO_ANSWER, Outcome.ACCEPTED};
-    private static final long[] BOT_DELAYS = {4_000, RING_MS, 3_000};
-    private static final int[] BOT_DISTANCES = {120, 300, 600};
+
+    /** Вымышленный волонтёр. Порядок вызова не задан здесь: его считает {@link CandidateRanker}. */
+    private static final class Bot {
+        final String name;
+        final int helped;
+        final int helpedInEachCategory;
+        final int distanceM;
+        final Outcome answer;
+        final long delayMs;
+
+        Bot(String name, int helped, int helpedInEachCategory, int distanceM, Outcome answer, long delayMs) {
+            this.name = name;
+            this.helped = helped;
+            this.helpedInEachCategory = helpedInEachCategory;
+            this.distanceM = distanceM;
+            this.answer = answer;
+            this.delayMs = delayMs;
+        }
+    }
+
+    /** Ближайший здесь Марат, но первой звонят Алие: у неё намного больше опыта. */
+    private static final Bot[] BOTS = {
+            new Bot("Марат", 5, 1, 400, Outcome.ACCEPTED, 3_000),
+            new Bot("Дмитрий", 10, 2, 900, Outcome.NO_ANSWER, RING_MS),
+            new Bot("Алия", 25, 5, 600, Outcome.DECLINED, 4_000)};
+    private static final Bot HELPER = BOTS[0];
 
     /** Заявка в том же виде, в каком её отдаёт сервер, плюс внутренний таймер. */
     private static final class Item {
@@ -151,7 +177,12 @@ final class LocalTransport implements Transport {
         Json.put(item.json, "requesterLon", body.opt("lon"));
         item.json.remove("distanceM");
         mine.add(0, item);
-        if (Type.URGENT.name().equals(body.optString("type"))) {
+        if (!isPlanned(item)) {
+            for (Item old : mine) {
+                if (old == item || !old.is(Status.SEARCHING)) continue;
+                finishRinging(old, Outcome.CANCELLED);
+                old.set(Status.CANCELLED, clock.getAsLong());
+            }
             item.set(Status.SEARCHING, clock.getAsLong());
             Json.put(item.json, "attempts", new JSONArray());
             ring(item);
@@ -250,6 +281,14 @@ final class LocalTransport implements Transport {
             if (role != User.Role.REQUESTER) break;
             if (item.is(Status.SEARCHING)) {
                 advanceCascade(item, now);
+            } else if (item.is(Status.OPEN) && isPlanned(item)) {
+                if (item.json.has("attempts")) {
+                    advanceCascade(item, now);
+                } else if (now - item.changedAt >= DEMO_FEED_MS) {
+                    item.changedAt = now;
+                    Json.put(item.json, "attempts", new JSONArray());
+                    ring(item);
+                }
             } else if (item.is(Status.OPEN) && now - item.changedAt >= DEMO_DELAY_MS) {
                 botAccepts(item, now);
             } else if (item.is(Status.IN_PROGRESS) && now - item.changedAt >= DEMO_HELP_MS
@@ -273,14 +312,48 @@ final class LocalTransport implements Transport {
     private void ring(Item item) {
         JSONArray attempts = item.json.optJSONArray("attempts");
         int i = attempts.length();
+        CandidateRanker.Candidate next = ranked().get(i).candidate;
         JSONObject a = new JSONObject();
         Json.put(a, "id", UUID.randomUUID().toString());
-        Json.put(a, "volunteerId", "bot-" + i);
-        Json.put(a, "volunteerName", BOTS[i]);
-        Json.put(a, "distanceM", BOT_DISTANCES[i]);
+        Json.put(a, "volunteerId", next.id);
+        Json.put(a, "volunteerName", next.name);
+        Json.put(a, "distanceM", next.distanceM);
         Json.put(a, "outcome", Outcome.RINGING.name());
         attempts.put(a);
         Json.put(item.json, "candidatesLeft", BOTS.length - i - 1);
+        showQueue(item);
+    }
+
+    private static List<CandidateRanker.Ranked> ranked() {
+        List<CandidateRanker.Candidate> list = new ArrayList<>();
+        for (Bot b : BOTS) {
+            list.add(new CandidateRanker.Candidate("bot-" + b.name, b.name, b.helped, b.helpedInEachCategory,
+                    b.distanceM, false));
+        }
+        return CandidateRanker.rank(list);
+    }
+
+    private static Bot bot(String name) {
+        for (Bot b : BOTS) {
+            if (b.name.equals(name)) return b;
+        }
+        throw new IllegalArgumentException(name);
+    }
+
+    private static void showQueue(Item item) {
+        JSONArray attempts = item.json.optJSONArray("attempts");
+        JSONArray queue = new JSONArray();
+        List<CandidateRanker.Ranked> order = ranked();
+        for (int i = 0; i < order.size(); i++) {
+            QueueEntry.State state = i >= attempts.length() ? QueueEntry.State.WAITING
+                    : Json.value(attempts.optJSONObject(i), "outcome", QueueEntry.State.CANCELLED);
+            queue.put(new QueueEntry(order.get(i), state).toJson());
+        }
+        Json.put(item.json, "queue", queue);
+    }
+
+    private static boolean isPlanned(Item item) {
+        return Type.PLANNED.name().equals(item.json.optString("type"));
     }
 
     private static int finishRinging(Item item, Outcome outcome) {
@@ -288,18 +361,20 @@ final class LocalTransport implements Transport {
         int last = attempts == null ? -1 : attempts.length() - 1;
         if (last >= 0 && Outcome.RINGING.name().equals(attempts.optJSONObject(last).optString("outcome"))) {
             Json.put(attempts.optJSONObject(last), "outcome", outcome.name());
+            showQueue(item);
         }
         return last;
     }
 
     private void advanceCascade(Item item, long now) {
-        int i = item.json.optJSONArray("attempts").length() - 1;
-        if (now - item.changedAt < BOT_DELAYS[i]) return;
-        finishRinging(item, BOT_ANSWERS[i]);
+        JSONArray attempts = item.json.optJSONArray("attempts");
+        Bot bot = bot(attempts.optJSONObject(attempts.length() - 1).optString("volunteerName"));
+        if (now - item.changedAt < bot.delayMs) return;
+        finishRinging(item, bot.answer);
         item.changedAt = now;
-        if (BOT_ANSWERS[i] == Outcome.ACCEPTED) {
+        if (bot.answer == Outcome.ACCEPTED) {
             botAccepts(item, now);
-            Json.put(item.json, "callState", CallState.ACTIVE.name());
+            if (!isPlanned(item)) Json.put(item.json, "callState", CallState.ACTIVE.name());
         } else {
             ring(item);
         }
@@ -307,7 +382,7 @@ final class LocalTransport implements Transport {
 
     private void botAccepts(Item item, long now) {
         item.set(Status.IN_PROGRESS, now);
-        Json.put(item.json, "volunteerName", BOTS[2]);
+        Json.put(item.json, "volunteerName", HELPER.name);
         Json.put(item.json, "volunteerPhone", "+996 700 000 000");
         Json.put(item.json, "volunteerOrganization", "Демо-волонтёр");
     }
@@ -326,7 +401,7 @@ final class LocalTransport implements Transport {
         if (iAmRequester) {
             double passed = item.is(Status.AWAITING_CODE) ? 1
                     : Math.min(1, (clock.getAsLong() - item.changedAt) / (double) DEMO_HELP_MS);
-            double left = 10 + (BOT_DISTANCES[2] - 10) * (1 - passed);
+            double left = 10 + (HELPER.distanceM - 10) * (1 - passed);
             Json.put(item.json, "volunteerLat", myLat + left / METERS_PER_DEGREE);
             Json.put(item.json, "volunteerLon", myLon);
         }
@@ -336,7 +411,12 @@ final class LocalTransport implements Transport {
     }
 
     private JSONObject snapshot() {
-        for (Item item : mine) locate(item);
+        for (Item item : mine) {
+            locate(item);
+            boolean waits = item.is(Status.OPEN) && isPlanned(item) && !item.json.has("attempts");
+            if (waits) Json.put(item.json, "dispatchInMs", DEMO_FEED_MS - (clock.getAsLong() - item.changedAt));
+            else item.json.remove("dispatchInMs");
+        }
         JSONObject o = new JSONObject();
         Json.put(o, "requests", array(mine));
         if (role == User.Role.VOLUNTEER) {

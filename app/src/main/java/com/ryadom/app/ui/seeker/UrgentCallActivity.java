@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.os.CountDownTimer;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -23,6 +22,7 @@ import com.ryadom.app.call.RepositoryCascade;
 import com.ryadom.app.data.HelpRepository;
 import com.ryadom.app.data.RepoError;
 import com.ryadom.app.databinding.ActivityUrgentCallBinding;
+import com.ryadom.app.dispatch.QueueEntry;
 import com.ryadom.app.location.LocationProvider;
 import com.ryadom.app.model.GeoPoint;
 import com.ryadom.app.model.HelpRequest;
@@ -33,11 +33,13 @@ import com.ryadom.app.ui.Ui;
 import com.ryadom.app.util.Geo;
 import com.ryadom.app.util.Prefs;
 
+import java.util.Collections;
 import java.util.List;
 
 /**
- * Срочный вызов: звоним волонтёрам по очереди, начиная с ближайшего. Вызов начинается сразу при открытии,
+ * Обзвон волонтёров по очереди, которую составил диспетчер. Вызов начинается сразу при открытии,
  * потому что удержание кнопки или «Подтвердить» голосом уже были осознанным действием.
+ * Обзвон по заявке на другое время показывает {@link PlannedQueueActivity}.
  */
 public class UrgentCallActivity extends AppCompatActivity implements Dispatcher.Listener {
 
@@ -48,6 +50,7 @@ public class UrgentCallActivity extends AppCompatActivity implements Dispatcher.
     private Prefs prefs;
     private CallCascade dispatcher;
     private CountDownTimer ringTimer;
+    private DispatchQueueView queue;
     /** Заявка, на которую никто не ответил: её можно отправить в общую ленту. */
     private String unansweredId;
     private String requestId;
@@ -78,6 +81,7 @@ public class UrgentCallActivity extends AppCompatActivity implements Dispatcher.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         prefs = new Prefs(this);
         App.get().repository().connect(User.Role.REQUESTER);
+        queue = new DispatchQueueView(this, b.attemptsLabel, b.attemptsList);
 
         b.toolbar.setNavigationOnClickListener(v -> finish());
         b.btnCancel.setOnClickListener(v -> cancelCall());
@@ -102,9 +106,7 @@ public class UrgentCallActivity extends AppCompatActivity implements Dispatcher.
             return;
         }
         preparing = true;
-        b.attemptsList.removeAllViews();
-        Ui.show(b.attemptsList, false);
-        Ui.show(b.attemptsLabel, false);
+        queue.show(Collections.emptyList());
         Ui.show(b.nextSteps, false);
         setBusy(true);
         showStatus(getString(R.string.st_locating), null);
@@ -151,7 +153,7 @@ public class UrgentCallActivity extends AppCompatActivity implements Dispatcher.
         App.get().repository().publish(unansweredId, new HelpRepository.Callback<HelpRequest>() {
             @Override
             public void onSuccess(HelpRequest r) {
-                Toast.makeText(getApplicationContext(), R.string.urgent_published, Toast.LENGTH_LONG).show();
+                Toast.makeText(androidx.core.content.ContextCompat.getContextForLanguage(getApplicationContext()), R.string.urgent_published, Toast.LENGTH_LONG).show();
                 finish();
             }
 
@@ -159,7 +161,7 @@ public class UrgentCallActivity extends AppCompatActivity implements Dispatcher.
             public void onError(RepoError error) {
                 if (isDestroyed()) return;
                 b.btnPublish.setEnabled(true);
-                Toast.makeText(getApplicationContext(), Ui.errorText(error), Toast.LENGTH_LONG).show();
+                Toast.makeText(androidx.core.content.ContextCompat.getContextForLanguage(getApplicationContext()), Ui.errorText(error), Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -203,12 +205,9 @@ public class UrgentCallActivity extends AppCompatActivity implements Dispatcher.
     }
 
     @Override
-    public void onCandidates(List<Volunteer> candidates) {
+    public void onQueue(List<QueueEntry> entries) {
         if (dispatcher == null) return; // вызов уже отменён
-        if (!candidates.isEmpty()) {
-            b.statusDetail.setText(getString(R.string.st_found, candidates.size()));
-            b.statusDetail.setVisibility(View.VISIBLE);
-            }
+        queue.show(entries);
     }
 
     @Override
@@ -223,21 +222,6 @@ public class UrgentCallActivity extends AppCompatActivity implements Dispatcher.
     public void onAttemptFinished(Volunteer v, Dispatcher.Outcome outcome) {
         if (dispatcher == null) return; // вызов уже отменён
         stopRingTimer();
-        int reason;
-        switch (outcome) {
-            case DECLINED:
-                reason = R.string.outcome_declined;
-                break;
-            case NO_ANSWER:
-                reason = R.string.outcome_no_answer;
-                break;
-            case BUSY:
-                reason = R.string.outcome_busy;
-                break;
-            default:
-                reason = R.string.outcome_unreachable;
-        }
-        addAttemptLine(getString(R.string.attempt_line, v.name, Geo.formatDistance(v.distanceM), getString(reason)));
     }
 
     @Override
@@ -283,6 +267,7 @@ public class UrgentCallActivity extends AppCompatActivity implements Dispatcher.
         b.btnCancel.setVisibility(busy ? View.VISIBLE : View.GONE);
         b.btnSettings.setVisibility(View.GONE);
         b.progress.setVisibility(busy ? View.VISIBLE : View.GONE);
+        Ui.show(b.radar, busy);
     }
 
     private void showStatus(String title, String detail) {
@@ -317,17 +302,6 @@ public class UrgentCallActivity extends AppCompatActivity implements Dispatcher.
                 text = getString(R.string.loc_fallback);
         }
         b.locationLine.setText(text);
-    }
-
-    private void addAttemptLine(String text) {
-        Ui.show(b.attemptsLabel, true);
-        Ui.show(b.attemptsList, true);
-        TextView tv = new TextView(this);
-        tv.setTextAppearance(R.style.Text_Body);
-        tv.setText(text);
-        int pad = Math.round(10 * getResources().getDisplayMetrics().density);
-        tv.setPadding(0, pad, 0, pad);
-        b.attemptsList.addView(tv);
     }
 
     private void startRingTimer() {

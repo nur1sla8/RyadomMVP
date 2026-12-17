@@ -43,7 +43,7 @@ final class HttpTransport implements Transport {
                 return new Response(code, new JSONObject(read(in)));
             }
         } catch (JSONException e) {
-            throw new IOException("По этому адресу отвечает не сервер Janynda", e);
+            throw new IOException(com.ryadom.app.util.Lang.t("По этому адресу отвечает не сервер Janynda", "Бул даректе Janynda сервери жооп бербей жатат"), e);
         } finally {
             c.disconnect();
         }

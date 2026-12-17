@@ -187,7 +187,7 @@ public class CreateScheduledRequestActivity extends AppCompatActivity {
 
     private void showWhen() {
         long today = midnight(Calendar.getInstance());
-        String name = new SimpleDateFormat("LLLL yyyy", new Locale("ru")).format(new Date(month));
+        String name = new SimpleDateFormat("LLLL yyyy", com.ryadom.app.util.Lang.locale()).format(new Date(month));
         b.btnDate.setText(name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1));
         b.btnDate.setContentDescription(getString(R.string.plan_date_cd, name));
         b.btnPrevMonth.setEnabled(monthIndex(month) > monthIndex(today));
@@ -282,7 +282,7 @@ public class CreateScheduledRequestActivity extends AppCompatActivity {
     /** Заявка принята. Если экран уже закрыли, хватит короткого сообщения. */
     static void showSent(AppCompatActivity activity, HelpRequest r) {
         if (activity.isFinishing() || activity.isDestroyed()) {
-            Toast.makeText(activity.getApplicationContext(), R.string.plan_sent, Toast.LENGTH_LONG).show();
+            Toast.makeText(androidx.core.content.ContextCompat.getContextForLanguage(activity.getApplicationContext()), R.string.plan_sent, Toast.LENGTH_LONG).show();
             return;
         }
         StatusDialog.success(activity, R.string.plan_sent, R.string.plan_sent_desc)

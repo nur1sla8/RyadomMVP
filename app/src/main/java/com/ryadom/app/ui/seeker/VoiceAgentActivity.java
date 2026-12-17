@@ -27,8 +27,8 @@ import com.ryadom.app.util.When;
 
 import org.json.JSONObject;
 
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -37,6 +37,7 @@ import java.util.TimeZone;
 /**
  * Заявка голосом, без клавиатуры: фраза → разбор → обязательная проверка → отправка.
  * Разбирают правила (работают всегда), а если на сервере включён ИИ, его ответ уточняет их.
+ * Если {@link VoiceConfidence} низкая, экран говорит, что именно проверить.
  */
 public class VoiceAgentActivity extends AppCompatActivity implements RecognitionListener {
 
@@ -159,7 +160,7 @@ public class VoiceAgentActivity extends AppCompatActivity implements Recognition
         setListening(false);
         String phrase = best(results);
         if (phrase.isEmpty()) showProblem(R.string.voice_err_no_match);
-        else understand(phrase);
+        else understand(phrase, score(results));
     }
 
     @Override
@@ -210,10 +211,17 @@ public class VoiceAgentActivity extends AppCompatActivity implements Recognition
 
     // ---------- Разбор ----------
 
-    private void understand(String phrase) {
+    /** Уверенность службы распознавания в первом варианте; -1 — не сообщает. */
+    private static float score(Bundle bundle) {
+        float[] scores = bundle.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES);
+        return scores == null || scores.length == 0 ? -1 : scores[0];
+    }
+
+    private void understand(String phrase, float score) {
         b.heard.setText(getString(R.string.voice_heard, phrase));
         VoiceRequestParser.Result rules =
                 VoiceRequestParser.parse(phrase, System.currentTimeMillis(), TimeZone.getDefault());
+        rules.confidence.heard(score);
         if (!App.get().hasServer()) {
             preview(rules);
             return;
@@ -225,7 +233,8 @@ public class VoiceAgentActivity extends AppCompatActivity implements Recognition
         App.get().repository().interpret(phrase, now, new HelpRepository.Callback<JSONObject>() {
             @Override
             public void onSuccess(JSONObject ai) {
-                if (current == attempt && !isDestroyed()) preview(merge(rules, ai));
+                if (current == attempt && !isDestroyed()) preview(VoiceConfidence.merge(rules, ai,
+                        System.currentTimeMillis(), TimeZone.getDefault()));
             }
 
             @Override
@@ -233,31 +242,6 @@ public class VoiceAgentActivity extends AppCompatActivity implements Recognition
                 if (current == attempt && !isDestroyed()) preview(rules);
             }
         });
-    }
-
-    /** ИИ точнее понимает свободную речь, но чего он не понял, берём из правил. */
-    private static VoiceRequestParser.Result merge(VoiceRequestParser.Result rules, JSONObject ai) {
-        VoiceRequestParser.Result r = new VoiceRequestParser.Result();
-        r.category = rules.category;
-        for (Category c : Category.values()) {
-            if (c.name().equals(ai.optString("category"))) r.category = c;
-        }
-        r.description = ai.optString("description").isEmpty() ? rules.description : ai.optString("description");
-        r.when = rules.when;
-        r.past = rules.past;
-        if (!ai.isNull("when")) {
-            try {
-                Date when = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).parse(ai.optString("when"));
-                if (when != null && when.getTime() > System.currentTimeMillis()) {
-                    r.when = when.getTime();
-                    r.past = false;
-                }
-            } catch (ParseException ignored) {
-                // остаётся время, найденное правилами
-            }
-        }
-        r.urgent = r.when == 0 && !r.past && (rules.urgent || ai.optBoolean("urgent"));
-        return r;
     }
 
     // ---------- Проверка и отправка ----------
@@ -276,8 +260,22 @@ public class VoiceAgentActivity extends AppCompatActivity implements Recognition
                 ? getString(R.string.voice_no_description) : r.description);
         boolean ready = r.urgent || r.when > 0;
         b.btnConfirm.setEnabled(ready);
-        Ui.show(b.previewProblem, !ready);
-        if (!ready) b.previewProblem.setText(r.past ? R.string.voice_need_past : R.string.voice_need_when);
+        String warning = ready ? warning(r.confidence)
+                : getString(r.past ? R.string.voice_need_past : R.string.voice_need_when);
+        Ui.show(b.previewProblem, !warning.isEmpty());
+        b.previewProblem.setText(warning);
+    }
+
+    /** Что перепроверить перед отправкой; пусто — разбор уверенный. */
+    private String warning(VoiceConfidence c) {
+        List<String> lines = new ArrayList<>();
+        if (c.checks().contains(VoiceConfidence.Check.SPEECH)) lines.add(getString(R.string.check_speech));
+        if (c.checks().contains(VoiceConfidence.Check.CATEGORY)) lines.add(getString(R.string.check_category));
+        if (c.checks().contains(VoiceConfidence.Check.TIME)) lines.add(getString(R.string.check_time));
+        if (!lines.isEmpty() && DispatchQueueView.isDebugBuild(this)) {
+            lines.add(getString(R.string.check_confidence, c.total()));
+        }
+        return String.join("\n", lines);
     }
 
     private Category category() {

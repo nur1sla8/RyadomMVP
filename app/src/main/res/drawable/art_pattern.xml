@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Плитка фонового паттерна. Все фигуры внутри границ, поэтому стыков при повторении нет. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="240dp" android:height="240dp" android:viewportWidth="240" android:viewportHeight="240">
+    <!-- горы -->
+    <path android:fillColor="#5E9F91" android:fillType="evenOdd" android:pathData="M14,56L34,26L45,42L57,22L78,56ZM57,29L51,39L57,36L63,39Z" />
+    <!-- сердце -->
+    <path android:fillColor="#5E9F91" android:pathData="M122,62C105,50 101,42 101,35C101,28 106,23 112,23C116,23 120,26 122,30C124,26 128,23 132,23C138,23 143,28 143,35C143,42 139,50 122,62Z" />
+    <!-- ёлочки -->
+    <path android:fillColor="#5E9F91" android:pathData="M189,16L206,52H172Z M213,31L226,59H200Z" />
+    <!-- метка -->
+    <path android:fillColor="#5E9F91" android:fillType="evenOdd" android:pathData="M47,97C35,97 27,105 27,116C27,131 47,148 47,148C47,148 67,131 67,116C67,105 59,97 47,97ZM47,108A8,8 0,1 1,47 124A8,8 0,1 1,47 108Z" />
+    <!-- облако -->
+    <path android:fillColor="#5E9F91" android:pathData="M107,134H157Q167,134 167,125Q167,116 156,116Q152,101 135,101Q120,101 116,113Q98,110 98,124Q98,134 107,134Z" />
+    <!-- солнце -->
+    <path android:fillColor="#5E9F91" android:pathData="M205,121m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0" />
+    <!-- юрта -->
+    <path android:fillColor="#5E9F91" android:fillType="evenOdd" android:pathData="M19,225V203Q48,163 77,203V225ZM19,203V209H77V203ZM41,225V214H55V225Z" />
+    <!-- тропинка -->
+    <path android:strokeColor="#5E9F91" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M100,218l10,-5 M119,206l8,-8 M135,188l6,-10 M146,167l4,-10" />
+    <!-- маленькое сердце -->
+    <path android:fillColor="#5E9F91" android:pathData="M203,221C190,212 187,206 187,200C187,195 191,191 196,191C199,191 202,193 203,196C204,193 207,191 210,191C215,191 219,195 219,200C219,206 216,212 203,221Z" />
+    <!-- точки -->
+    <path android:fillColor="#5E9F91" android:pathData="M91,82m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0 M170,82m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0 M87,164m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0 M181,163m-4,0a4,4 0,1 1,8 0a4,4 0,1 1,-8 0" />
+</vector>

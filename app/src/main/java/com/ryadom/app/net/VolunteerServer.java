@@ -127,9 +127,9 @@ public final class VolunteerServer implements IncomingCalls {
                 new Thread(() -> handleConnection(s), "volunteer-conn").start();
             }
         } catch (BindException e) {
-            failStart("Порт " + Config.TCP_PORT + " занят. Закройте другие копии приложения.");
+            failStart(com.ryadom.app.util.Lang.t("Порт " + Config.TCP_PORT + " занят. Закройте другие копии приложения.", "Порт " + Config.TCP_PORT + " бош эмес. Колдонмонун башка көчүрмөлөрүн жабыңыз."));
         } catch (IOException e) {
-            if (running) failStart("Ошибка сети: " + e.getMessage());
+            if (running) failStart(com.ryadom.app.util.Lang.t("Ошибка сети: ", "Тармак катасы: ") + e.getMessage());
         }
     }
 
@@ -151,7 +151,7 @@ public final class VolunteerServer implements IncomingCalls {
                 ds.send(new DatagramPacket(reply, reply.length, p.getAddress(), p.getPort()));
             }
         } catch (BindException e) {
-            failStart("Порт " + Config.DISCOVERY_PORT + " занят. Закройте другие копии приложения.");
+            failStart(com.ryadom.app.util.Lang.t("Порт " + Config.DISCOVERY_PORT + " занят. Закройте другие копии приложения.", "Порт " + Config.DISCOVERY_PORT + " бош эмес. Колдонмонун башка көчүрмөлөрүн жабыңыз."));
         } catch (IOException e) {
             if (running) Log.w(TAG, "udp: " + e.getMessage());
         }
@@ -176,7 +176,7 @@ public final class VolunteerServer implements IncomingCalls {
                 double dist = Geo.distanceM(loc.lat, loc.lon,
                         first.optDouble("lat", loc.lat), first.optDouble("lon", loc.lon));
                 created = new LanCall(
-                        first.optString("name", "Пользователь"),
+                        first.optString("name", com.ryadom.app.util.Lang.t("Пользователь", "Колдонуучу")),
                         first.optString("help", ""),
                         dist,
                         conn,
@@ -234,7 +234,7 @@ public final class VolunteerServer implements IncomingCalls {
                 if (audioSocket != null) audioSocket.close();
                 App.get().callSession().hangup();
                 call.connection.closeNow();
-                String msg = e.getMessage() == null ? "Не удалось начать звонок" : e.getMessage();
+                String msg = e.getMessage() == null ? com.ryadom.app.util.Lang.t("Не удалось начать звонок", "Чалууну баштоо мүмкүн болгон жок") : e.getMessage();
                 dispatch(l -> l.onError(msg));
             }
         }, "volunteer-accept").start();

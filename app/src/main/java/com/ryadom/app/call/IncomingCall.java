@@ -10,6 +10,10 @@ public class IncomingCall {
     /** Расстояние посчитано по тестовым координатам. */
     public final boolean locationTest;
     public final long receivedAtMs;
+    /** Заявка на другое время, а не срочный вызов. */
+    public boolean planned;
+    /** После «Принять»: заявка на другое время просто взята, разговора сейчас нет. Иначе null. */
+    public String takenRequestId;
 
     public IncomingCall(String callerName, String helpType, String needs, double distanceM, boolean locationTest, long receivedAtMs) {
         this.callerName = callerName;

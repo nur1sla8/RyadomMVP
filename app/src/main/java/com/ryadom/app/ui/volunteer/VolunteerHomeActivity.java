@@ -4,6 +4,7 @@ import android.Manifest;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -12,11 +13,13 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.chip.Chip;
 import com.google.android.material.snackbar.Snackbar;
 import com.ryadom.app.App;
 import com.ryadom.app.R;
@@ -85,6 +88,7 @@ public class VolunteerHomeActivity extends AppCompatActivity
         }
         if (state != null) header.filters.check(state.getInt(STATE_FILTER, R.id.filterAll));
         header.filters.setOnCheckedStateChangeListener((g, ids) -> showFeed());
+        header.btnFilter.setOnClickListener(this::pickFilter);
         header.rowOnline.setOnClickListener(v -> header.switchOnline.toggle());
         header.switchOnline.setOnCheckedChangeListener((v, checked) -> {
             if (ignoreSwitch) return;
@@ -103,6 +107,9 @@ public class VolunteerHomeActivity extends AppCompatActivity
     protected void onStart() {
         super.onStart();
         tabs.refresh();
+        User me = prefs.profile(User.Role.VOLUNTEER);
+        header.meAvatar.setText(Ui.initial(me.firstName));
+        header.meName.setText((me.firstName + " " + me.lastName).trim());
         // Режим связи могли сменить в настройках: тогда и заявки, и вызовы приходят из другого места.
         repo = App.get().repository();
         IncomingCalls current = App.get().incomingCalls();
@@ -209,9 +216,19 @@ public class VolunteerHomeActivity extends AppCompatActivity
     public void onSnapshot(Snapshot s) {
         snapshot = s;
         HomeBar.showMode(b.banner, s);
+        // В демо вместо широкого баннера — маленькая метка, как на главной получателя.
+        boolean demo = prefs.mode() == Prefs.Mode.DEMO;
+        if (demo) Ui.show(b.banner, false);
+        Ui.show(header.demoLabel, demo);
         Ui.setText(header.statHours, hours(s.stats.minutes));
         Ui.setText(header.statPoints, String.valueOf(s.stats.points));
         Ui.setText(header.statHelped, String.valueOf(s.stats.helped));
+        int level = s.stats.points / 100 + 1;
+        Ui.setText(header.meLevel, getString(R.string.level_line, level));
+        Ui.setText(header.levelNext, getString(R.string.level_next, level + 1));
+        Ui.setText(header.levelValue, getString(R.string.level_progress, s.stats.points % 100));
+        header.levelBar.setProgressCompat(s.stats.points % 100, false);
+        tabs.showStats(hours(s.stats.minutes), s.stats.points, s.stats.helped, s.stats.minutes);
         showTasks();
         showFeed();
         tabs.showHistory(s.requests, VolunteerActiveTaskActivity::statusText,
@@ -220,7 +237,7 @@ public class VolunteerHomeActivity extends AppCompatActivity
 
     /** «1», «1,5»: без лишних нулей. */
     static String hours(int minutes) {
-        NumberFormat f = NumberFormat.getInstance(new Locale("ru"));
+        NumberFormat f = NumberFormat.getInstance(com.ryadom.app.util.Lang.locale());
         f.setMaximumFractionDigits(1);
         return f.format(minutes / 60.0);
     }
@@ -246,7 +263,23 @@ public class VolunteerHomeActivity extends AppCompatActivity
         }
     }
 
+    /** Категории выбираются из списка; выбранную по-прежнему хранит скрытая группа чипов. */
+    private void pickFilter(View anchor) {
+        PopupMenu menu = new PopupMenu(this, anchor, Gravity.END);
+        for (int i = 0; i < header.filters.getChildCount(); i++) {
+            Chip chip = (Chip) header.filters.getChildAt(i);
+            menu.getMenu().add(0, chip.getId(), i, chip.getText());
+        }
+        menu.setOnMenuItemClickListener(item -> {
+            header.filters.check(item.getItemId());
+            return true;
+        });
+        menu.show();
+    }
+
     private void showFeed() {
+        Chip chosen = header.filters.findViewById(header.filters.getCheckedChipId());
+        if (chosen != null) Ui.setText(header.btnFilter, chosen.getText() + "  ▾");
         Category filter = filter();
         List<HelpRequest> visible = new ArrayList<>();
         for (HelpRequest r : snapshot.feed) {

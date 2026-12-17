@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
@@ -21,7 +20,25 @@
 
             <LinearLayout
                 android:id="@+id/listenPanel"
-                style="@style/Widget.Ryadom.Panel">
+                style="@style/Widget.Ryadom.Panel"
+                android:background="@drawable/bg_code"
+                android:padding="24dp">
+
+            <FrameLayout
+                android:layout_width="176dp"
+                android:layout_height="176dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="18dp"
+                android:background="@drawable/bg_radar_green"
+                android:importantForAccessibility="noHideDescendants">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_gravity="center"
+                    android:src="@drawable/ic_mic"
+                    app:tint="@color/surface" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/prompt"
@@ -31,6 +48,7 @@
                 android:layout_marginTop="0dp"
                 android:text="@string/voice_prompt"
                 android:accessibilityLiveRegion="polite"
+                android:textColor="@color/text"
                 android:textSize="26sp" />
 
             <TextView
@@ -48,8 +66,8 @@
                 android:layout_marginTop="20dp"
                 android:importantForAccessibility="no"
                 android:max="100"
-                app:indicatorColor="@color/ok"
-                app:trackColor="@color/neutral_soft"
+                app:indicatorColor="@color/accent"
+                app:trackColor="@color/hero_ring"
                 app:trackStopIndicatorSize="0dp"
                 app:trackCornerRadius="5dp"
                 app:trackThickness="10dp" />
@@ -62,6 +80,8 @@
                 android:text="@string/voice_start"
                 android:minHeight="84dp"
                 android:textSize="22sp"
+                android:textColor="@color/surface"
+                app:backgroundTint="@color/button_main"
                 app:icon="@drawable/ic_mic"
                 app:iconGravity="textStart"
                 app:iconSize="28dp"

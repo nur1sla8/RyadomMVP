@@ -1,31 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Фон и текст -->
-    <color name="bg">#F5F7F8</color>
+    <!-- Фон и текст: тёплая светлая палитра -->
+    <color name="bg">#FBF6EC</color>
     <color name="surface">#FFFFFF</color>
-    <color name="line">#DCE2E6</color>
+    <color name="line">#E7DFCF</color>
     <!-- Рамка полей и кнопок: контраст с белым не ниже 3:1 -->
-    <color name="control_stroke">#7B8893</color>
-    <color name="text">#18222B</color>
-    <color name="text_secondary">#4E5B66</color>
-    <color name="disabled">#A9B3BB</color>
-    <color name="neutral_soft">#E9EDF0</color>
-    <color name="ink">#18222B</color>
+    <color name="control_stroke">#7A8582</color>
+    <color name="text">#1D2B2A</color>
+    <color name="text_secondary">#48524F</color>
+    <color name="disabled">#A8B0AD</color>
+    <color name="neutral_soft">#F3EEE3</color>
+    <color name="ink">#1D2B2A</color>
 
-    <!-- Единственный акцент: главные кнопки, выбранное, активная вкладка -->
-    <color name="accent">#1C4E73</color>
-    <color name="accent_soft">#E3ECF3</color>
+    <!-- Акцент: главные кнопки, выбранное, активная вкладка -->
+    <color name="accent">#1F6F6B</color>
+    <color name="accent_dark">#175855</color>
+    <color name="accent_soft">#F3EEE3</color>
+    <color name="gold">#F2B33D</color>
+    <color name="gold_soft">#FCEBC4</color>
+    <color name="hero_ring">#E7DFCF</color>
+    <color name="hero_halo">#00FFFFFF</color>
+    <color name="on_accent_secondary">#DCEEE9</color>
 
     <!-- Только срочный вызов, ошибка, отказ -->
-    <color name="alert">#B3261E</color>
-    <color name="alert_pressed">#8C1D17</color>
-    <color name="alert_soft">#F7E1DF</color>
+    <color name="alert">#D8322B</color>
+    <color name="alert_light">#D8322B</color>
+    <color name="alert_pressed">#A8231D</color>
+    <color name="alert_soft">#FBE3E1</color>
 
     <!-- Только «на линии», принять звонок, помощь подтверждена -->
-    <color name="ok">#1E6B3A</color>
-    <color name="ok_soft">#DFEEE4</color>
+    <color name="ok">#1F6E3D</color>
+    <color name="ok_soft">#DFEDE1</color>
 
     <!-- Ожидание -->
     <color name="wait">#7F4D00</color>
-    <color name="wait_soft">#FAEED8</color>
+    <color name="wait_soft">#FBEDCC</color>
+
+    <!-- Главный экран по макету -->
+    <color name="home_secondary">#48524F</color>
+    <color name="hold_fill">#C83228</color>
 </resources>

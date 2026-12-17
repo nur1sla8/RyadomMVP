@@ -12,6 +12,7 @@ import com.ryadom.app.model.User;
 import com.ryadom.app.ui.seeker.SeekerHomeActivity;
 import com.ryadom.app.ui.settings.ConnectionSettingsActivity;
 import com.ryadom.app.ui.volunteer.VolunteerHomeActivity;
+import com.ryadom.app.util.Lang;
 import com.ryadom.app.util.Prefs;
 
 /** Стартовый экран. Если роль уже выбрана и анкета заполнена, сразу открывает главный экран. */
@@ -46,6 +47,7 @@ public class RoleSelectActivity extends AppCompatActivity {
         setContentView(b.getRoot());
         b.optionHelp.setOnClickListener(v -> choose(User.Role.REQUESTER));
         b.optionVolunteer.setOnClickListener(v -> choose(User.Role.VOLUNTEER));
+        b.btnLanguage.setOnClickListener(v -> Lang.set(Lang.isKy() ? Lang.RU : Lang.KY));
         b.btnSettings.setOnClickListener(v -> startActivity(new Intent(this, ConnectionSettingsActivity.class)));
     }
 

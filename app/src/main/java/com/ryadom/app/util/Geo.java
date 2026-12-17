@@ -22,15 +22,15 @@ public final class Geo {
     /** «≈ 40 м», «≈ 350 м», «≈ 1,2 км». */
     public static String formatDistance(double meters) {
         if (Double.isNaN(meters)) {
-            return "расстояние неизвестно";
+            return Lang.t("расстояние неизвестно", "аралык белгисиз");
         }
         if (meters < 20) {
-            return "меньше 20 м";
+            return Lang.t("меньше 20 м", "20 мден аз");
         }
         if (meters < 1000) {
             long rounded = Math.round(meters / 10.0) * 10;
             return "≈ " + rounded + " м";
         }
-        return String.format(new Locale("ru"), "≈ %.1f км", meters / 1000.0);
+        return String.format(Lang.locale(), "≈ %.1f км", meters / 1000.0);
     }
 }

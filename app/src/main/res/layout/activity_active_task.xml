@@ -3,7 +3,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg"
     android:orientation="vertical">
 
     <com.google.android.material.appbar.MaterialToolbar
@@ -43,7 +42,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:accessibilityLiveRegion="polite"
-                    android:fontFamily="sans-serif-medium" />
+                    android:fontFamily="@font/nunito_extrabold" />
             </LinearLayout>
 
             <TextView

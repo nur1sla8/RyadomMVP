@@ -16,6 +16,7 @@ import com.ryadom.app.data.HelpRepository;
 import com.ryadom.app.data.RepoError;
 import com.ryadom.app.databinding.ActivityRegistrationBinding;
 import com.ryadom.app.model.User;
+import com.ryadom.app.ui.ArtBackground;
 import com.ryadom.app.util.Prefs;
 
 import java.util.ArrayList;
@@ -44,6 +45,7 @@ public class RegistrationActivity extends AppCompatActivity {
         super.onCreate(state);
         b = ActivityRegistrationBinding.inflate(getLayoutInflater());
         setContentView(b.getRoot());
+        ArtBackground.apply(this);
         role = User.Role.valueOf(getIntent().getStringExtra(EXTRA_ROLE));
         boolean seeker = role == User.Role.REQUESTER;
 

@@ -87,6 +87,8 @@ public class SeekerHomeActivity extends AppCompatActivity implements HelpReposit
     protected void onStart() {
         super.onStart();
         tabs.refresh();
+        String myName = new com.ryadom.app.util.Prefs(this).profile(User.Role.REQUESTER).firstName.trim();
+        b.greeting.setText(myName.isEmpty() ? getString(R.string.greeting_empty) : getString(R.string.greeting, myName));
         repo = App.get().repository(); // режим связи могли сменить в настройках
         repo.connect(User.Role.REQUESTER);
         repo.addListener(this);
@@ -109,6 +111,10 @@ public class SeekerHomeActivity extends AppCompatActivity implements HelpReposit
     @Override
     public void onSnapshot(Snapshot s) {
         HomeBar.showMode(b.banner, s);
+        // В демо вместо полосы маленькая метка; предупреждения о связи остаются полосой.
+        boolean demo = new com.ryadom.app.util.Prefs(this).mode() == com.ryadom.app.util.Prefs.Mode.DEMO;
+        if (demo) Ui.show(b.banner, false);
+        Ui.show(b.demoLabel, demo);
         boolean onTheWay = false;
         List<HelpRequest> visible = new ArrayList<>();
         HelpRequest lastDone = null;
@@ -146,6 +152,7 @@ public class SeekerHomeActivity extends AppCompatActivity implements HelpReposit
         Ui.tintDot(c.statusDot, statusColor(r.status));
         Ui.setText(c.title, getString(Ui.titleOf(r)));
         Ui.setText(c.details, When.details(this, r));
+        bindDispatch(c, r);
 
         boolean codeVisible = r.status == Status.AWAITING_CODE && !r.code.isEmpty();
         if (codeVisible && c.codeBox.getVisibility() != View.VISIBLE) {
@@ -175,6 +182,22 @@ public class SeekerHomeActivity extends AppCompatActivity implements HelpReposit
         c.btnPublish.setOnClickListener(v -> repo.publish(r.id, result()));
         Ui.show(c.btnCancel, !r.isClosed() && r.status != Status.AWAITING_CODE);
         c.btnCancel.setOnClickListener(v -> askCancel(r));
+    }
+
+    /** Заявка на другое время: когда диспетчер начнёт звонить и кому звонит сейчас. Нажатие открывает очередь. */
+    private void bindDispatch(ItemMyRequestBinding c, HelpRequest r) {
+        boolean queue = r.type == HelpRequest.Type.PLANNED && r.status == Status.OPEN && r.dispatchInMs < 0;
+        c.getRoot().setOnClickListener(queue ? v -> startActivity(PlannedQueueActivity.intent(this, r.id)) : null);
+        c.getRoot().setClickable(queue);
+        if (queue) {
+            HelpRequest.Attempt a = r.ringing();
+            if (a != null) Ui.setText(c.status, getString(R.string.st_ringing, a.volunteerName));
+            Ui.setText(c.details, When.details(this, r) + "\n" + getString(R.string.planned_open_queue));
+        } else if (r.status == Status.OPEN && r.dispatchInMs >= 0) {
+            long min = (r.dispatchInMs + 59_999) / 60_000;
+            Ui.setText(c.details, When.details(this, r) + "\n" + (min > 1
+                    ? getString(R.string.planned_wait, min) : getString(R.string.planned_wait_soon)));
+        }
     }
 
     private void askCancel(HelpRequest r) {

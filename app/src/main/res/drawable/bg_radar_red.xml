@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="0dp" android:top="0dp" android:right="0dp" android:bottom="0dp"><shape android:shape="oval"><solid android:color="#0DD8322B" /></shape></item>
+    <item android:left="26dp" android:top="26dp" android:right="26dp" android:bottom="26dp"><shape android:shape="oval"><solid android:color="#14D8322B" /></shape></item>
+    <item android:left="48dp" android:top="48dp" android:right="48dp" android:bottom="48dp"><shape android:shape="oval"><solid android:color="#21D8322B" /></shape></item>
+    <item android:left="66dp" android:top="66dp" android:right="66dp" android:bottom="66dp"><shape android:shape="oval"><solid android:color="@color/alert" /></shape></item>
+</layer-list>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="queue_title">Очередь волонтёров</string>
+    <string name="queue_title_demo">Очередь демо-волонтёров</string>
+    <string name="queue_toggle_cd">%1$s. Нажмите, чтобы показать или скрыть баллы</string>
+    <string name="queue_row">%1$d. %2$s — %3$s</string>
+    <string name="queue_waiting">в очереди</string>
+    <string name="queue_waiting_busy">помогает другому, позовём последним</string>
+    <string name="queue_ringing">звоним сейчас</string>
+    <string name="queue_accepted">принял вызов</string>
+    <string name="queue_cancelled">вызов прерван</string>
+    <string name="queue_facts">Выполнено заявок: %1$d, из них таких же: %2$d · %3$s</string>
+    <string name="queue_score">Баллы: %1$d из 100 (опыт %2$d, близость %3$d, категория %4$d)</string>
+    <string name="planned_call_title">Звоним волонтёрам</string>
+    <string name="planned_close">Понятно</string>
+    <string name="planned_in_feed">Заявка в списке волонтёров</string>
+    <string name="planned_in_feed_none">Сейчас никто из волонтёров не на линии. Как только кто-то появится, мы ему позвоним.</string>
+    <string name="planned_in_feed_tried">Мы позвонили всем, кто на линии (%1$d), но никто не смог помочь. Заявку по-прежнему видят все, а новым волонтёрам на линии мы позвоним.</string>
+    <string name="planned_taken">Поможет: %1$s</string>
+    <string name="planned_taken_detail">Волонтёр взял заявку. Позвонить ему можно с главного экрана.</string>
+    <string name="planned_wait">Если никто не возьмёт, начнём звонить волонтёрам через %1$d мин</string>
+    <string name="planned_wait_soon">Если никто не возьмёт, начнём звонить волонтёрам меньше чем через минуту</string>
+    <string name="planned_open_queue">Нажмите, чтобы увидеть очередь</string>
+    <string name="incoming_planned">%1$s\n%2$s\n\nРазговора сейчас не будет: вы просто возьмёте заявку.</string>
+    <string name="incoming_planned_label">Заявка на другое время</string>
+    <string name="check_category">Проверьте, что нужно: мы могли понять неверно.</string>
+    <string name="check_time">Проверьте время: мы не уверены, что поняли его верно.</string>
+    <string name="check_speech">Было плохо слышно, проверьте всю заявку.</string>
+    <string name="check_confidence">Уверенность разбора: %1$d из 100</string>
+</resources>

@@ -109,7 +109,7 @@ public final class Prefs implements AccountStore {
                 // повреждённая запись — начинаем с чистой анкеты
             }
         }
-        return new User(role, role == User.Role.VOLUNTEER ? "Волонтёр" : "Пользователь");
+        return new User(role, role == User.Role.VOLUNTEER ? "Волонтёр" : Lang.t("Пользователь", "Колдонуучу"));
     }
 
     @Override

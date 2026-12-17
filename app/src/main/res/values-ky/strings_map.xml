@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="map_title">Биз азыр кайдабыз</string>
+    <string name="map_cd">Эки чекити бар карта. Аралык картанын астында жазылган.</string>
+    <string name="map_attribution">© OpenStreetMap катышуучулары</string>
+    <string name="map_navigate">Навигаторду ачуу</string>
+    <string name="map_step">Маңдай бир кадам жасоо (сыноо)</string>
+    <string name="map_no_app">Телефондо карта колдонмосу жок</string>
+    <string name="map_wait">Экинчи катышуучунун координаттарын күтүп жатабыз</string>
+    <string name="map_closed">Жардам аяктады, координаттар мындан ары берилбейт</string>
+    <string name="map_requester">Жардам алуучу: %1$s</string>
+    <string name="map_volunteer">Волонтёр: %1$s</string>
+    <string name="map_test">Координаттар сыноо үчүн, аралык туура эмес болушу мүмкүн</string>
+    <string name="map_silent">Катышуучу менен %1$d с байланыш жок, чекит эскирген болушу мүмкүн</string>
+    <string name="map_updated">Координаттар автоматтык жаңыланат</string>
+    <string name="trip_channel">Адамга карай жол</string>
+    <string name="trip_title">Сиз жолдосуз</string>
+    <string name="trip_text">Жайгашкан жериңизди сиз жардам берген адамга берип жатабыз</string>
+</resources>

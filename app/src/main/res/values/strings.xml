@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Janynda</string>
+    <string name="app_name" translatable="false">Janynda</string>
     <string name="back">Назад</string>
 
     <!-- Выбор роли -->
@@ -20,17 +20,37 @@
     <string name="server_wrong">По этому адресу отвечает что-то другое или сервер с ошибкой. Проверьте адрес и консоль сервера.</string>
 
     <!-- Звонящий -->
+    <string name="greeting">Саламатсызбы, %1$s</string>
+    <string name="greeting_empty">Саламатсызбы</string>
+    <string name="demo_label">демо</string>
+    <string name="tile_voice">Голосом</string>
+    <string name="tile_plan">На потом</string>
+    <string name="level_line">Уровень %1$d</string>
+    <string name="level_next">До уровня %1$d</string>
+    <string name="level_progress">%1$d / 100</string>
+    <string name="awards">Награды</string>
+    <string name="award_first">Первая помощь</string>
+    <string name="award_five">5 дел</string>
+    <string name="award_hours">10 часов</string>
+    <string name="exchange">Обменять баллы</string>
+    <string name="exchange_cert">Справка о часах</string>
+    <string name="exchange_cert_desc">Для вуза или работы</string>
+    <string name="exchange_coffee">Кофе у партнёра</string>
+    <string name="exchange_coffee_desc">Скидка 50%</string>
+    <string name="soon">Скоро</string>
+    <string name="incoming_urgent">● Срочный вызов</string>
+    <string name="decline_short">Не могу</string>
     <string name="what_needed">Что нужно</string>
-    <string name="hold_line1">Вызвать</string>
-    <string name="hold_line2">волонтёра</string>
+    <string name="seeker_headline">Сегодня кто-то рядом поможет</string>
+    <string name="seeker_urgent_title">Нужна помощь прямо сейчас</string>
+    <string name="hold_line1">Удержать</string>
     <string name="hold_cd">Вызвать волонтёра. Удерживайте кнопку или дважды коснитесь.</string>
-    <string name="hold_hint">Удерживайте кнопку около секунды</string>
-    <string name="hold_too_short">Держите чуть дольше — до полного круга</string>
+    <string name="hold_hint">Держите кнопку секунду, позвоним подходящему волонтёру</string>
+    <string name="hold_too_short">Держите чуть дольше, пока кнопка не заполнится</string>
     <string name="cancel_call">Отменить вызов</string>
     <string name="attempts">Попытки</string>
     <string name="st_locating">Определяем местоположение…</string>
     <string name="st_searching">Ищем волонтёров рядом…</string>
-    <string name="st_found">Найдено волонтёров: %1$d. Звоним ближайшему.</string>
     <string name="st_ringing">Звоним: %1$s</string>
     <string name="st_ringing_detail">%1$s от вас · попытка %2$d из %3$d</string>
     <string name="st_waiting">Ждём ответа: %1$d с</string>
@@ -44,7 +64,6 @@
     <string name="outcome_no_answer">нет ответа за 15 с</string>
     <string name="outcome_busy">занят другим вызовом</string>
     <string name="outcome_unreachable">недоступен в сети</string>
-    <string name="attempt_line">%1$s · %2$s — %3$s</string>
     <string name="loc_gps">Местоположение: GPS, точность %1$d м</string>
     <string name="loc_network">Местоположение: по сети, точность %1$d м</string>
     <string name="loc_last">Местоположение: последнее известное</string>
@@ -101,4 +120,7 @@
     <string name="err_unknown">Сервер не смог принять вызов. Попробуйте ещё раз.</string>
     <string name="err_call_cancelled">Вызов отменён</string>
     <string name="distance_test_suffix">\u0020· по тестовым координатам</string>
+    <string name="language_title" translatable="false">Язык / Тил</string>
+    <string name="language_other">Кыргызча</string>
+    <string name="settings_short">Настройки связи</string>
 </resources>

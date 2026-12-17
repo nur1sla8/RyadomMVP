@@ -57,15 +57,15 @@ public final class TripService extends Service implements HelpRepository.Listene
     private Notification notification() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(
-                    CHANNEL, getString(R.string.trip_channel), NotificationManager.IMPORTANCE_LOW));
+                    CHANNEL, androidx.core.content.ContextCompat.getContextForLanguage(this).getString(R.string.trip_channel), NotificationManager.IMPORTANCE_LOW));
         }
         PendingIntent open = PendingIntent.getActivity(this, 0,
                 VolunteerActiveTaskActivity.intent(this, requestId).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_place)
-                .setContentTitle(getString(R.string.trip_title))
-                .setContentText(getString(R.string.trip_text))
+                .setContentTitle(androidx.core.content.ContextCompat.getContextForLanguage(this).getString(R.string.trip_title))
+                .setContentText(androidx.core.content.ContextCompat.getContextForLanguage(this).getString(R.string.trip_text))
                 .setContentIntent(open)
                 .setOngoing(true)
                 .build();
